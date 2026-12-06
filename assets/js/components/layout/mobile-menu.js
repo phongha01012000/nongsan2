@@ -1,5 +1,5 @@
 // =============================================================================
-// LAYOUT — MOBILE MENU (hamburger button + slide-down panel)
+// LAYOUT — MOBILE MENU DRAWER (44x44 touch targets, Elevated Glass)
 // =============================================================================
 
 (function (NSTD) {
@@ -8,8 +8,8 @@
     return `
       <button
         type="button" id="mobile-menu-btn" onclick="NSTD.toggleMobileMenu()"
-        aria-label="${tx('ariaOpenMenu')}" aria-expanded="false"
-        class="lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-forest-primary/20 text-forest-deep hover:bg-leaf-mist/50 transition-colors shrink-0"
+        aria-label="${tx('ariaOpenMenu')}" aria-expanded="false" aria-controls="mobile-menu"
+        class="lg:hidden touch-target inline-flex items-center justify-center w-11 h-11 rounded-full glass-pill text-forest-deep hover:text-forest-primary transition-colors shrink-0"
       >
         <span id="icon-hamburger">${icon('menu', 'w-5 h-5')}</span>
         <span id="icon-close" class="hidden">${icon('close', 'w-5 h-5')}</span>
@@ -19,9 +19,10 @@
 
   NSTD.ui.mobileMenu = function (searchValue = '') {
     return `
-      <div id="mobile-menu" class="hidden lg:hidden pb-4 border-t border-forest-primary/10 pt-3 space-y-3">
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-3 mt-1 border-t border-forest-primary/15 space-y-3">
         ${NSTD.ui.mobileSearch(searchValue)}
         ${NSTD.ui.mobileNav()}
+        ${NSTD.ui.languageSwitcherMobile()}
         ${NSTD.ui.userMenuMobile()}
       </div>
     `;

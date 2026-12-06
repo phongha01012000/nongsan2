@@ -43,7 +43,7 @@ window.NSTD_DATA.REVIEWS = [
   },
   {
     id: 'rev-3',
-    name: 'Trần Đăng Khoa',
+    name: 'Nguyễn Đăng Khoa',
     initials: 'ĐK',
     avatarBg: 'bg-cta-warm text-forest-deep',
     location: { vi: 'Đắk Nông', en: 'Dak Nong' },

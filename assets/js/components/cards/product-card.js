@@ -1,58 +1,59 @@
 // =============================================================================
-// NÔNG SẢN TÚ ĐỨC — REUSABLE PRODUCT & SERVICE CARD COMPONENT
+// NÔNG SẢN TÚ ĐỨC — REUSABLE GLASSMORPHISM PRODUCT & SERVICE CARD COMPONENT
+// Supports 2-column mobile (360px+), crisp unblurred photos, tabular-nums VND
 // =============================================================================
 
 window.NSTD = window.NSTD || {};
 
 (function (NSTD) {
   function renderCatalogCard(item, index = 0) {
-    const { t, escapeHtml, formatVND } = NSTD;
-    const delay = Math.min(index * 35, 210);
+    const { t, tx, escapeHtml, formatVND, icon } = NSTD;
+    const delay = Math.min(index * 45, 225);
     const detailUrl = `product-detail.html?id=${encodeURIComponent(item.id)}`;
 
     if (item.type === 'service') {
       const highlightsHtml = (item.highlights || [])
         .map(h => `
           <li class="flex items-start gap-2 text-xs sm:text-sm text-body-ink">
-            <svg class="w-4 h-4 text-leaf-fresh shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
+            ${icon('check-circle', 'w-4 h-4 text-leaf-fresh shrink-0 mt-0.5')}
             <span>${escapeHtml(h)}</span>
           </li>
         `)
         .join('');
 
       return `
-        <article style="animation-delay:${delay}ms" class="card-enter group bg-white rounded-2xl border border-forest-primary/12 shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden flex flex-col">
-          <a href="${detailUrl}" class="block relative aspect-[4/3] overflow-hidden bg-cream-soft">
+        <article style="animation-delay:${delay}ms" class="card-enter group glass-card glass-card-interactive rounded-2xl overflow-hidden flex flex-col">
+          <a href="${detailUrl}" class="block relative aspect-[3/2] overflow-hidden bg-cream-soft">
             <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="NSTD.handleImgError(this)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-              <span class="px-3 py-1 rounded-full bg-forest-deep/90 text-white text-xs font-semibold">${escapeHtml(item.badge)}</span>
+              <span class="px-3 py-1 rounded-full bg-[#1B4332]/90 text-white text-xs font-semibold">${escapeHtml(item.badge)}</span>
             </div>
-            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 text-forest-deep text-xs font-semibold shadow-xs">${t('serviceTagChip')}</span>
+            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full badge-leaf-green text-xs shadow-xs">${tx('serviceTagChip')}</span>
           </a>
 
-          <div class="p-5 flex-1 flex flex-col">
-            <div class="flex items-center justify-between gap-2 text-xs text-forest-primary font-medium mb-1.5">
-              <span>${escapeHtml(item.regionLabel)}</span>
-              <span>${escapeHtml(item.unit)}</span>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 text-xs text-forest-primary font-semibold mb-1.5">
+              <span class="inline-flex items-center gap-1">${icon('pin', 'w-3.5 h-3.5')}${escapeHtml(item.regionLabel)}</span>
+              <span class="price-mono text-[11px] opacity-80">${escapeHtml(item.lotCode || '')}</span>
             </div>
-            <h3 class="font-serif font-bold text-lg text-forest-deep group-hover:text-forest-primary transition-colors mb-2">
-              <a href="${detailUrl}">${escapeHtml(item.name)}</a>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-forest-deep group-hover:text-forest-primary transition-colors mb-2 leading-snug">
+              <a href="${detailUrl}" class="no-underline">${escapeHtml(item.name)}</a>
             </h3>
-            <p class="text-sm text-body-ink/85 leading-relaxed mb-4">${escapeHtml(item.shortDesc)}</p>
+            <p class="text-xs sm:text-sm text-body-ink leading-relaxed mb-4">${escapeHtml(item.shortDesc)}</p>
 
-            <ul class="space-y-1.5 mb-5 pt-3 border-t border-gray-100">${highlightsHtml}</ul>
+            <ul class="space-y-1.5 mb-5 pt-3 border-t border-forest-primary/12">${highlightsHtml}</ul>
 
-            <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
+            <div class="mt-auto pt-3 border-t border-forest-primary/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span class="block text-[11px] uppercase tracking-wider text-gray-400 font-semibold">${t('servicePriceTag')}</span>
-                <span class="font-bold text-base text-forest-primary">${escapeHtml(item.priceLabel)}</span>
+                <span class="block text-[11px] uppercase tracking-wider text-body-ink opacity-75 font-semibold">${tx('servicePriceTag')}</span>
+                <span class="price-mono font-bold text-base text-forest-primary">${escapeHtml(item.priceLabel)}</span>
               </div>
               <button
                 type="button"
-                onclick="NSTD.openConsultModal('${escapeHtml(item.id)}')"
-                class="px-4 py-2.5 rounded-xl bg-cta-warm hover:bg-cta-hover text-forest-deep font-bold text-sm shadow-xs transition-colors shrink-0"
+                onclick="NSTD.openConsultModal('${escapeHtml(item.id)}', this)"
+                class="touch-target px-4 py-2.5 rounded-xl btn-cta-amber text-xs sm:text-sm shadow-xs shrink-0"
               >
-                ${t('btnBookConsult')}
+                ${tx('btnBookConsult')}
               </button>
             </div>
           </div>
@@ -61,52 +62,59 @@ window.NSTD = window.NSTD || {};
     }
 
     return `
-      <article style="animation-delay:${delay}ms" class="card-enter group bg-white rounded-2xl border border-forest-primary/10 shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden flex flex-col">
-        <a href="${detailUrl}" class="block relative aspect-[4/3] overflow-hidden bg-cream-soft">
+      <article style="animation-delay:${delay}ms" class="card-enter group glass-card glass-card-interactive rounded-2xl overflow-hidden flex flex-col">
+        <a href="${detailUrl}" class="block relative aspect-square overflow-hidden bg-cream-soft">
           <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="NSTD.handleImgError(this)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-          <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-            <span class="px-2.5 py-1 rounded-full bg-forest-primary/90 text-white text-[11px] font-semibold shadow-xs">${escapeHtml(item.badge)}</span>
+          <div class="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-start justify-between gap-1.5 pointer-events-none">
+            <span class="px-2.5 py-1 rounded-full bg-[#2D6A4F]/92 text-white text-[11px] font-semibold shadow-xs">${escapeHtml(item.badge)}</span>
+            ${item.ageRestricted
+              ? `<span class="px-2 py-0.5 rounded-full bg-[#B45309] text-white text-[11px] font-bold shadow-xs">18+</span>`
+              : ''}
           </div>
-          ${item.ageRestricted ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-extrabold shadow-sm">18+</span>` : ''}
-          <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-3">
-            <span class="text-white text-xs font-semibold">${t('btnViewDetail')}</span>
-          </div>
+          ${item.lotCode ? `
+            <span class="hidden sm:inline-block absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#1B4332]/80 text-[#E8F0EA] price-mono text-[11px]">
+              ${escapeHtml(item.lotCode)}
+            </span>
+          ` : ''}
         </a>
 
-        <div class="p-5 flex-1 flex flex-col">
-          <div class="flex items-center justify-between gap-2 text-xs text-forest-primary font-medium mb-1">
-            <span class="inline-flex items-center gap-1">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-              ${escapeHtml(item.regionLabel)}
+        <div class="p-3 sm:p-5 flex-1 flex flex-col">
+          <div class="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-forest-primary font-semibold mb-1">
+            <span class="inline-flex items-center gap-1 truncate">
+              ${icon('pin', 'w-3.5 h-3.5 shrink-0')}
+              <span class="truncate">${escapeHtml(item.regionLabel)}</span>
             </span>
-            <span class="text-gray-400">${escapeHtml(item.unit)}</span>
+            <span class="inline-flex items-center gap-0.5 text-warning-aa shrink-0">
+              ${icon('star', 'w-3.5 h-3.5 text-[#D97706]')}
+              <span class="price-mono text-[11px]">${item.rating || '4.9'}</span>
+            </span>
           </div>
 
-          <h3 class="font-bold text-base sm:text-lg text-forest-deep group-hover:text-forest-primary transition-colors leading-snug mb-1.5">
-            <a href="${detailUrl}">${escapeHtml(item.name)}</a>
+          <h3 class="font-semibold text-sm sm:text-lg text-forest-deep group-hover:text-forest-primary transition-colors leading-snug mb-1.5 line-clamp-2">
+            <a href="${detailUrl}" class="no-underline">${escapeHtml(item.name)}</a>
           </h3>
 
-          <p class="text-sm text-body-ink/80 line-clamp-2 leading-relaxed mb-3">${escapeHtml(item.shortDesc)}</p>
+          <p class="hidden sm:block text-sm text-body-ink line-clamp-2 leading-relaxed mb-3">${escapeHtml(item.shortDesc)}</p>
 
           ${item.ageRestricted ? `
-            <p class="text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1 mb-3">
-              ${t('ageCardWarn')}
+            <p class="text-[11px] font-semibold warning-surface rounded-lg px-2 py-1 mb-2.5 leading-snug">
+              ${tx('ageCardWarn')}
             </p>
           ` : ''}
 
-          <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
-            <div>
-              <span class="font-extrabold text-lg text-forest-deep">${formatVND(item.price)}</span>
-              <span class="text-xs text-gray-400 block">/ ${escapeHtml(item.unit)}</span>
+          <div class="mt-auto pt-2.5 sm:pt-3 border-t border-forest-primary/12 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <span class="price-mono font-bold text-base sm:text-lg text-forest-deep block leading-tight">${formatVND(item.price)}</span>
+              <span class="text-[11px] sm:text-xs text-body-ink opacity-80 block truncate">/ ${escapeHtml(item.unit)}</span>
             </div>
 
             <button
               type="button"
               onclick="NSTD.addToCart('${escapeHtml(item.id)}', 1)"
-              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cta-warm hover:bg-cta-hover text-forest-deep font-bold text-xs sm:text-sm shadow-xs transition-all active:scale-95 shrink-0"
+              class="touch-target w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl btn-cta-amber text-xs sm:text-sm shadow-xs active:scale-[0.98] shrink-0"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-              <span>${t('btnAddToCart')}</span>
+              ${icon('plus', 'w-4 h-4', 2.3)}
+              <span>${tx('btnAddToCart')}</span>
             </button>
           </div>
         </div>
@@ -114,35 +122,8 @@ window.NSTD = window.NSTD || {};
     `;
   }
 
-  function renderRelatedCard(rel) {
-    const { t, escapeHtml, formatVND } = NSTD;
-    const url = `product-detail.html?id=${encodeURIComponent(rel.id)}`;
-
-    return `
-      <article class="group bg-white rounded-2xl border border-forest-primary/10 shadow-card hover:shadow-card-hover transition-all overflow-hidden flex flex-col">
-        <a href="${url}" class="block relative aspect-[4/3] overflow-hidden bg-cream-soft">
-          <img src="${escapeHtml(rel.image)}" alt="${escapeHtml(rel.name)}" loading="lazy" onerror="NSTD.handleImgError(this)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-forest-primary/90 text-white text-[11px] font-semibold">${escapeHtml(rel.badge)}</span>
-          ${rel.ageRestricted ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-extrabold">18+</span>` : ''}
-        </a>
-        <div class="p-5 flex-1 flex flex-col">
-          <div class="flex items-center justify-between text-xs text-forest-primary font-medium mb-1">
-            <span>${escapeHtml(rel.regionLabel)}</span>
-            <span class="text-gray-400">${escapeHtml(rel.unit)}</span>
-          </div>
-          <h3 class="font-bold text-base text-forest-deep group-hover:text-forest-primary transition-colors mb-1.5">
-            <a href="${url}">${escapeHtml(rel.name)}</a>
-          </h3>
-          <p class="text-sm text-body-ink/80 line-clamp-2 mb-4">${escapeHtml(rel.shortDesc)}</p>
-          <div class="mt-auto pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-            <span class="font-extrabold text-base text-forest-deep">
-              ${rel.type === 'service' ? escapeHtml(rel.priceLabel) : formatVND(rel.price)}
-            </span>
-            <a href="${url}" class="text-xs font-bold text-forest-primary hover:text-forest-deep">${t('btnViewDetail')}</a>
-          </div>
-        </div>
-      </article>
-    `;
+  function renderRelatedCard(rel, idx = 0) {
+    return renderCatalogCard(rel, idx);
   }
 
   Object.assign(NSTD, {

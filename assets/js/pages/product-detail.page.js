@@ -1,12 +1,11 @@
 // =============================================================================
-// PRODUCT DETAIL PAGE CONTROLLER — state, gallery/quantity handlers & composition
-// (markup lives in sections/product/*, related cards in components/cards)
+// PRODUCT DETAIL PAGE CONTROLLER — Gallery, Qty, JSON-LD Schema & Related Items
 // =============================================================================
 
 window.ProductDetailPage = (function () {
   const P = NSTD.sections.product;
   const pdState = {
-    id: new URLSearchParams(window.location.search).get('id') || 'sau-rieng-ri6',
+    id: new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('slug') || 'ca-phe-tay-nguyen',
     qty: 1,
     activeImageIdx: 0
   };
@@ -48,8 +47,8 @@ window.ProductDetailPage = (function () {
     const rest = others.filter(x => !sameCategory.includes(x));
 
     document.getElementById('pd-related-grid').innerHTML = [...sameCategory, ...rest]
-      .slice(0, 3)
-      .map(rel => NSTD.renderRelatedCard(rel))
+      .slice(0, 4)
+      .map((rel, idx) => NSTD.renderRelatedCard(rel, idx))
       .join('');
   }
 
@@ -67,12 +66,14 @@ window.ProductDetailPage = (function () {
       return;
     }
 
-    document.title = `${item.name} — ${NSTD.t('brandName')}`;
+    document.title = `${item.name} | ${NSTD.t('brandName')}`;
+    NSTD.setMetaDescription?.(item.shortDesc);
+    NSTD.updateProductSchema?.(item);
     relatedSection.classList.remove('hidden');
     if (pdState.activeImageIdx >= P.getGallery(item).length) pdState.activeImageIdx = 0;
 
     mainContainer.innerHTML = `
-      <div class="bg-white rounded-3xl border border-forest-primary/12 shadow-soft overflow-hidden p-5 sm:p-8 lg:p-10">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 lg:p-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           ${P.gallery(item, pdState.activeImageIdx)}
           ${P.summary(item, pdState.qty)}
@@ -82,9 +83,10 @@ window.ProductDetailPage = (function () {
     `;
 
     renderRelatedProducts(item);
+    NSTD.observeReveals?.();
   }
 
-  NSTD.init({ activePage: 'product', onRender: renderProductDetail });
+  NSTD.init({ activePage: 'product', initialNav: 'catalog', onRender: renderProductDetail });
 
   return { selectGalleryImage, adjustQty, getQty };
 })();

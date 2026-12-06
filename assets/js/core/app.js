@@ -1,5 +1,5 @@
 // =============================================================================
-// NÔNG SẢN TÚ ĐỨC — CENTRAL APP STATE, I18N ENGINE & LIFECYCLE
+// NÔNG SẢN TÚ ĐỨC — CENTRAL APP STATE, THEME, I18N ENGINE & LIFECYCLE
 // =============================================================================
 
 window.NSTD = window.NSTD || {};
@@ -12,11 +12,12 @@ window.NSTD = window.NSTD || {};
 
   const state = {
     lang: NSTD.storage.loadLang(),
+    theme: NSTD.storage.loadTheme(),
     cart: NSTD.storage.loadCart(),
     users: NSTD.storage.loadUsers(),
     currentUser: NSTD.storage.loadSession(),
-    activePage: 'home',   // 'home' | 'product' | 'contact'
-    activeNav: 'catalog', // 'catalog' | 'story' | 'dich-vu' | 'contact'
+    activePage: 'home',   // 'home' | 'catalog' | 'product' | 'services' | 'about' | 'contact' | 'checkout'
+    activeNav: 'home',    // 'home' | 'catalog' | 'services' | 'about' | 'contact'
     authTab: 'login',
     lastConsultationText: '',
     lastOrderText: '',
@@ -25,17 +26,32 @@ window.NSTD = window.NSTD || {};
     listenersBound: false
   };
 
+  function applyThemeClass(theme) {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }
+
+  // Apply saved theme immediately before paint
+  applyThemeClass(state.theme);
+
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    NSTD.storage.saveTheme(state.theme);
+    applyThemeClass(state.theme);
+    NSTD.renderHeader?.();
+  }
+
   function t(key, ...args) {
     const { I18N } = window.NSTD_DATA;
     const dict = I18N[state.lang] || I18N.vi;
-    const val = dict[key];
+    const val = dict[key] !== undefined ? dict[key] : I18N.vi[key];
     if (typeof val === 'function') return val(...args);
     return val !== undefined ? val : key;
   }
 
   function formatVND(amount) {
-    const locale = state.lang === 'en' ? 'en-US' : 'vi-VN';
-    return new Intl.NumberFormat(locale).format(amount) + '₫';
+    const isEn = state.lang === 'en';
+    const formatted = new Intl.NumberFormat(isEn ? 'en-US' : 'vi-VN').format(amount);
+    return isEn ? `${formatted}₫` : `${formatted}đ`;
   }
 
   function getLocalizedItem(item) {
@@ -44,11 +60,10 @@ window.NSTD = window.NSTD || {};
   }
 
   function getItemById(id) {
-    const found = (window.NSTD_DATA.CATALOG || []).find(x => x.id === id);
+    const found = (window.NSTD_DATA.CATALOG || []).find(x => x.id === id || x.slug === id);
     return found ? getLocalizedItem(found) : null;
   }
 
-  // Translate + HTML-escape (for plain-text keys rendered inside templates)
   function tx(key, ...args) {
     return NSTD.escapeHtml(t(key, ...args));
   }
@@ -59,13 +74,9 @@ window.NSTD = window.NSTD || {};
       const el = document.getElementById(id);
       if (el && !el.value) el.value = val || '';
     };
-    setIfEmpty('order-name', state.currentUser.name);
-    setIfEmpty('order-phone', state.currentUser.phone);
-    setIfEmpty('consult-name', state.currentUser.name);
-    setIfEmpty('consult-phone', state.currentUser.phone);
-    setIfEmpty('contact-name', state.currentUser.name);
-    setIfEmpty('contact-phone', state.currentUser.phone);
-    setIfEmpty('contact-email', state.currentUser.email);
+    ['order-name', 'co-name', 'consult-name', 'contact-name'].forEach(id => setIfEmpty(id, state.currentUser.name));
+    ['order-phone', 'co-phone', 'consult-phone', 'contact-phone'].forEach(id => setIfEmpty(id, state.currentUser.phone));
+    ['co-email', 'contact-email'].forEach(id => setIfEmpty(id, state.currentUser.email));
   }
 
   function setLanguage(lang) {
@@ -82,6 +93,7 @@ window.NSTD = window.NSTD || {};
     if (typeof state.onRenderCallback === 'function') {
       state.onRenderCallback(next);
     }
+    NSTD.observeReveals?.();
   }
 
   function bindGlobalListeners() {
@@ -98,51 +110,72 @@ window.NSTD = window.NSTD || {};
       }
     });
 
-    // Escape closes active modals & drawers
+    // Escape closes active modals & drawers and restores focus to trigger
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         NSTD.closeAuthModal?.();
         NSTD.closeConsultModal?.();
         NSTD.closeOrderModal?.();
         NSTD.closeCart?.();
+        NSTD.toggleMobileMenu?.(false);
       }
     });
 
-    // Sticky header subtle shadow on scroll
-    window.addEventListener('scroll', () => {
-      const header = document.getElementById('main-header');
-      header?.classList.toggle('shadow-soft', window.scrollY > 12);
-    }, { passive: true });
+    // Sticky glass header elevation + Back-to-Top button visibility
+    const onScroll = () => {
+      const scrolled = window.scrollY > 12;
+      document.getElementById('main-header')?.classList.toggle('is-scrolled', scrolled);
+      const btt = document.getElementById('back-to-top-btn');
+      if (btt) {
+        const showBtt = window.scrollY > 420;
+        btt.classList.toggle('opacity-0', !showBtt);
+        btt.classList.toggle('pointer-events-none', !showBtt);
+        btt.classList.toggle('translate-y-3', !showBtt);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  function defaultNavForPage(page) {
+    const map = {
+      home: 'home',
+      catalog: 'catalog',
+      product: 'catalog',
+      services: 'services',
+      about: 'about',
+      contact: 'contact',
+      checkout: 'catalog'
+    };
+    return map[page] || 'home';
   }
 
   function init({ activePage = 'home', initialNav = null, onRender = null, onSearch = null } = {}) {
     state.activePage = activePage;
-    if (initialNav) {
-      state.activeNav = initialNav;
-    } else if (activePage === 'contact') {
-      state.activeNav = 'contact';
-    } else {
-      state.activeNav = 'catalog';
-    }
-
+    state.activeNav = initialNav || defaultNavForPage(activePage);
     state.onRenderCallback = onRender;
     state.searchHandler = onSearch;
     document.documentElement.lang = state.lang;
+    applyThemeClass(state.theme);
 
     NSTD.renderHeader?.();
     NSTD.renderFooter?.();
     NSTD.mountOverlaysShell?.();
     NSTD.renderCart?.(false);
+    NSTD.updateBaseSchema?.();
     bindGlobalListeners();
 
     if (typeof onRender === 'function') {
       onRender(state.lang);
     }
+
+    NSTD.observeReveals?.();
   }
 
   Object.assign(NSTD, {
     CONSTANTS,
     getState: () => state,
+    toggleTheme,
     t,
     formatVND,
     getLocalizedItem,

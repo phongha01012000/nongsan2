@@ -1,0 +1,8 @@
+/san-pham               /san-pham.html                  200
+/san-pham/:slug         /product-detail.html?id=:slug   200
+/dich-vu                /dich-vu.html                   200
+/ve-chung-toi           /ve-chung-toi.html              200
+/nguon-goc-nong-san     /ve-chung-toi.html              200
+/lien-he                /contact.html                   200
+/gio-hang               /gio-hang.html                  200
+/thanh-toan             /gio-hang.html                  200

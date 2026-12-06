@@ -1,18 +1,253 @@
 /* =============================================================================
-   NÔNG SẢN TÚ ĐỨC — SHARED STYLESHEET (BASE, UTILITIES & ANIMATIONS)
+   NÔNG SẢN TÚ ĐỨC — MAIN STYLESHEET (TYPOGRAPHY, GRID, A11Y, MOTION)
    ============================================================================= */
 
-body {
-  background-color: #F9FBF9;
-  color: #374151;
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
+@import url('./tokens.css');
+@import url('./glass.css');
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--on-surface);
 }
 
-/* Enforce clean bold-only active state without underlines on tabs & nav links */
+body {
+  background-color: var(--bg);
+  color: var(--on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: background-color var(--dur-surface) ease-out, color var(--dur-surface) ease-out;
+}
+
+/* =============================================================================
+   TYPOGRAPHY SCALE (design/design.md)
+   ============================================================================= */
+.font-display,
+.font-serif {
+  font-family: var(--font-display) !important;
+}
+
+.font-sans {
+  font-family: var(--font-sans) !important;
+}
+
+.font-mono,
+.price-mono {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-display-lg {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 38px;
+  letter-spacing: -0.25px;
+}
+
+.type-headline-lg {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.2px;
+}
+
+.type-headline-md {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: 0px;
+}
+
+@media (min-width: 768px) {
+  .type-display-lg {
+    font-size: 44px;
+    line-height: 52px;
+    letter-spacing: -0.4px;
+  }
+  .type-headline-lg {
+    font-size: 36px;
+    line-height: 44px;
+    letter-spacing: -0.25px;
+  }
+  .type-headline-md {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .type-display-lg {
+    font-size: 52px;
+    line-height: 60px;
+    letter-spacing: -0.5px;
+  }
+}
+
+/* =============================================================================
+   CONTAINER, FLUID GRID & ADAPTIVE PRODUCT GRID
+   ============================================================================= */
+.nstd-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.nstd-section {
+  padding-block: 40px;
+}
+
+@media (min-width: 768px) {
+  .nstd-container {
+    padding-inline: 24px;
+  }
+  .nstd-section {
+    padding-block: 48px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nstd-section {
+    padding-block: 64px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .nstd-container {
+    padding-inline: 32px;
+  }
+}
+
+/* Adaptive Product Grid:
+   - 320–359px: 1 column
+   - 360–767px: 2 columns, 12px gap
+   - 768–1023px: 2–3 columns, 20px gap
+   - 1024px+: 3 or 4 columns, 24px gap */
+.nstd-product-grid,
+.nstd-product-grid-4 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 360px) and (max-width: 767px) {
+  .nstd-product-grid,
+  .nstd-product-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .nstd-product-grid,
+  .nstd-product-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nstd-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .nstd-product-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+/* =============================================================================
+   DARK MODE SEMANTIC OVERRIDES FOR TAILWIND UTILITY CLASSES
+   ============================================================================= */
+html.dark .text-forest-deep {
+  color: #E8F0EA !important;
+}
+
+html.dark .text-forest-primary {
+  color: #95D4B3 !important;
+}
+
+html.dark .text-body-ink {
+  color: #BFC9C1 !important;
+}
+
+html.dark .bg-cream {
+  background-color: #111814 !important;
+}
+
+html.dark .bg-cream-soft {
+  background-color: #16201B !important;
+}
+
+html.dark .bg-surface-card {
+  background-color: #1C2822 !important;
+}
+
+html.dark .border-outline-soft {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Ensure CTA Amber button text ALWAYS stays #1B4332 in both Light and Dark modes */
+.btn-cta-amber {
+  background-color: #F4A261;
+  color: #1B4332 !important;
+  font-weight: 700;
+  transition: background-color var(--dur-hover) ease-out, transform var(--dur-hover) ease-out, box-shadow var(--dur-hover) ease-out;
+}
+
+.btn-cta-amber:hover {
+  background-color: #EA9046;
+}
+
+/* Leaf Green badge text ALWAYS #0B291C per WCAG AA rule */
+.badge-leaf-green {
+  background-color: #52B788;
+  color: #0B291C !important;
+  font-weight: 600;
+}
+
+/* Warning Banner / Text (WCAG AA compliant in light & dark) */
+.warning-surface {
+  background-color: rgba(254, 243, 199, 0.88);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: #92400E;
+}
+
+html.dark .warning-surface {
+  background-color: rgba(111, 56, 0, 0.42);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #FDE68A;
+}
+
+.text-warning-aa {
+  color: var(--warning-text);
+}
+
+/* =============================================================================
+   ACCESSIBILITY: FOCUS RING (2px + 2px offset), TOUCH TARGETS, ZERO UNDERLINE NAV
+   ============================================================================= */
+:focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Strictly enforce zero underline on tabs & navigation links */
 .main-tab-btn,
 .region-btn,
+.nav-link-clean,
 #main-header nav a,
 #auth-tab-login,
 #auth-tab-register {
@@ -24,6 +259,8 @@ body {
 .main-tab-btn::after,
 .region-btn::before,
 .region-btn::after,
+.nav-link-clean::before,
+.nav-link-clean::after,
 #main-header nav a::before,
 #main-header nav a::after,
 #auth-tab-login::before,
@@ -34,17 +271,86 @@ body {
   display: none !important;
 }
 
+/* Form Input System */
+.nstd-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface);
+  font-size: 14px;
+  line-height: 22px;
+  transition: border-color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out, box-shadow var(--dur-fast) ease-out;
+}
+
+.nstd-input::placeholder {
+  color: var(--outline);
+}
+
+.nstd-input:focus {
+  outline: none;
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.18);
+  background-color: #FFFFFF;
+}
+
+.nstd-input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+html.dark .nstd-input {
+  background-color: rgba(16, 24, 20, 0.82);
+  border-color: var(--outline-variant);
+  color: var(--on-surface);
+}
+
+html.dark .nstd-input:focus {
+  background-color: #16201B;
+  box-shadow: 0 0 0 3px rgba(149, 212, 179, 0.22);
+}
+
+.field-error-msg {
+  color: var(--error);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  margin-top: 4px;
+}
+
+/* =============================================================================
+   IMMERSIVE SCROLL REVEAL & MICRO-INTERACTIONS
+   ============================================================================= */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--dur-section) var(--ease-reveal),
+    transform var(--dur-section) var(--ease-reveal);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-stagger="1"] { transition-delay: 80ms; }
+[data-stagger="2"] { transition-delay: 160ms; }
+[data-stagger="3"] { transition-delay: 240ms; }
+[data-stagger="4"] { transition-delay: 320ms; }
+[data-stagger="5"] { transition-delay: 400ms; }
+
 /* Hide horizontal scrollbar on tab bars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Text clamping utility */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -52,41 +358,128 @@ body {
   overflow: hidden;
 }
 
-/* Keyframe animations */
-@keyframes pop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.32); }
-  100% { transform: scale(1); }
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
+@keyframes pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
 .animate-pop {
-  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
 .card-enter {
-  animation: fadeUp 0.32s ease-out both;
+  animation: fadeUp 0.35s var(--ease-reveal) both;
 }
 
 @keyframes softPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.45);
+  0%, 100% { box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.42); }
+  70% { box-shadow: 0 0 0 10px rgba(82, 183, 136, 0); }
+}
+.pulse-green {
+  animation: softPulse 2.6s infinite;
+}
+
+/* Reduced Motion Accessibility Compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  70% {
-    box-shadow: 0 0 0 12px rgba(82, 183, 136, 0);
+  [data-reveal],
+  .card-enter {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .pulse-green,
+  .animate-pop {
+    animation: none !important;
+  }
+  .glass-card-interactive:hover {
+    transform: none !important;
   }
 }
 
-.pulse-green {
-  animation: softPulse 2.4s infinite;
+/* =============================================================================
+   UI/UX AUDIT FIXES — touch targets, floating widgets, closed drawer
+   ============================================================================= */
+nav[aria-label="Breadcrumb"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+footer li > a,
+footer a[href^="mailto:"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+#topbar a[href^="tel:"],
+header a[href^="tel:"] {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+article h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Floating contact widgets: icon-only below lg so they never cover content */
+@media (max-width: 1023px) {
+  .fab-stack .fab-label {
+    display: none !important;
+  }
+  .fab-stack > a {
+    width: 44px;
+    height: 44px;
+    padding: 0 !important;
+    justify-content: center;
+  }
+  .fab-stack > a .price-mono {
+    display: none;
+  }
+}
+.fab-stack {
+  pointer-events: none;
+}
+.fab-stack > * {
+  pointer-events: auto;
+}
+@media (min-width: 1024px) {
+  .fab-stack > a:not(:hover):not(:focus-visible) .fab-label,
+  .fab-stack > a:not(:hover):not(:focus-visible) .price-mono {
+    display: none;
+  }
+  .fab-stack > a {
+    padding-inline: 12px !important;
+  }
+  .fab-stack > a:hover,
+  .fab-stack > a:focus-visible {
+    padding-inline: 14px 16px !important;
+  }
+}
+
+/* Leave room at the end of the page for the floating widgets */
+footer {
+  padding-bottom: 72px;
+}
+
+#cart-drawer.invisible {
+  visibility: hidden;
 }

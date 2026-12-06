@@ -1,12 +1,18 @@
 // =============================================================================
-// NÔNG SẢN TÚ ĐỨC — CORE UTILITIES (ESCAPING, VIETNAMESE SEARCH, CLIPBOARD)
+// NÔNG SẢN TÚ ĐỨC — CORE UTILITIES (ESCAPING, SEARCH, VALIDATION, CLIPBOARD)
 // =============================================================================
 
 window.NSTD = window.NSTD || {};
-
-// Namespaces filled by component / section files
 window.NSTD.ui = window.NSTD.ui || {};
-window.NSTD.sections = window.NSTD.sections || { home: {}, contact: {}, product: {} };
+window.NSTD.sections = window.NSTD.sections || {
+  home: {},
+  catalog: {},
+  product: {},
+  services: {},
+  about: {},
+  contact: {},
+  checkout: {}
+};
 
 (function (NSTD) {
   const FALLBACK_IMAGE = 'assets/images/banners/hero-farm.jpg';
@@ -29,6 +35,46 @@ window.NSTD.sections = window.NSTD.sections || { home: {}, contact: {}, product:
       .trim();
   }
 
+  function isValidPhone(phone) {
+    const cleaned = String(phone || '').replace(/[\s.\-()]/g, '');
+    return /^(\+?84|0)[2-9]\d{7,8}$/.test(cleaned);
+  }
+
+  function setFieldError(inputId, message) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.setAttribute('aria-invalid', 'true');
+    let err = document.getElementById(inputId + '-error');
+    if (!err) {
+      err = document.createElement('p');
+      err.id = inputId + '-error';
+      err.className = 'field-error-msg';
+      err.setAttribute('role', 'alert');
+      input.insertAdjacentElement('afterend', err);
+    }
+    err.textContent = message;
+    err.classList.remove('hidden');
+  }
+
+  function clearFieldError(inputId) {
+    const input = document.getElementById(inputId);
+    if (input) input.removeAttribute('aria-invalid');
+    const err = document.getElementById(inputId + '-error');
+    if (err) {
+      err.textContent = '';
+      err.classList.add('hidden');
+    }
+  }
+
+  function clearFormErrors(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('[aria-invalid="true"]').forEach(el => el.removeAttribute('aria-invalid'));
+    rootEl.querySelectorAll('.field-error-msg').forEach(el => {
+      el.textContent = '';
+      el.classList.add('hidden');
+    });
+  }
+
   function getInitials(name) {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return 'TD';
@@ -45,9 +91,7 @@ window.NSTD.sections = window.NSTD.sections || { home: {}, contact: {}, product:
     ta.select();
     try {
       document.execCommand('copy');
-    } catch (e) {
-      // Ignore clipboard fallback errors in restricted contexts
-    }
+    } catch (e) {}
     document.body.removeChild(ta);
   }
 
@@ -65,13 +109,16 @@ window.NSTD.sections = window.NSTD.sections || { home: {}, contact: {}, product:
     imgEl.src = FALLBACK_IMAGE;
   }
 
-  // Capture / restore user-typed form values across a template re-render (e.g. language switch).
   function captureFieldValues(root) {
     const snapshot = {};
     if (!root) return snapshot;
     root.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
-      if (el.type === 'password' || !el.value) return;
-      snapshot[el.id] = el.value;
+      if (el.type === 'password') return;
+      if (el.type === 'radio' || el.type === 'checkbox') {
+        snapshot[el.id] = el.checked;
+        return;
+      }
+      if (el.value) snapshot[el.id] = el.value;
     });
     return snapshot;
   }
@@ -80,18 +127,27 @@ window.NSTD.sections = window.NSTD.sections || { home: {}, contact: {}, product:
     if (!root || !snapshot) return;
     Object.entries(snapshot).forEach(([id, val]) => {
       const el = root.querySelector('#' + id);
-      if (el) el.value = val;
+      if (!el) return;
+      if (el.type === 'radio' || el.type === 'checkbox') {
+        el.checked = Boolean(val);
+      } else {
+        el.value = val;
+      }
     });
   }
 
   Object.assign(NSTD, {
     FALLBACK_IMAGE,
-    captureFieldValues,
-    restoreFieldValues,
     escapeHtml,
     normalizeVietnamese,
+    isValidPhone,
+    setFieldError,
+    clearFieldError,
+    clearFormErrors,
     getInitials,
     copyToClipboard,
-    handleImgError
+    handleImgError,
+    captureFieldValues,
+    restoreFieldValues
   });
 })(window.NSTD);

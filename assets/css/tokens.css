@@ -1,0 +1,147 @@
+/* =============================================================================
+   NÔNG SẢN TÚ ĐỨC — DESIGN TOKENS (SOURCE OF TRUTH: design/design.md)
+   Colors (Light & Dark M3-aligned), Typography, Spacing, Radii & Motion
+   ============================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Brand Core */
+  --cream-canvas: #F9FBF9;
+  --forest-green: #2D6A4F;
+  --leaf-green: #52B788;
+  --deep-forest: #1B4332;
+  --body-slate: #374151;
+  --cta-amber: #F4A261;
+  --cta-amber-hover: #EA9046;
+  --on-cta-amber: #1B4332;
+  --on-leaf-green: #0B291C;
+
+  /* Semantic Light Palette */
+  --primary: #2D6A4F;
+  --on-primary: #FFFFFF;
+  --primary-container: #52B788;
+  --on-primary-container: #0B291C;
+
+  --secondary: #52B788;
+  --on-secondary: #0B291C;
+  --secondary-container: #D8F3DC;
+  --on-secondary-container: #1B4332;
+
+  --tertiary: #F4A261;
+  --on-tertiary: #1B4332;
+  --tertiary-container: #FFE8D6;
+  --on-tertiary-container: #4E2600;
+
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #93000A;
+
+  --success: #2D6A4F;
+  --warning-icon: #D97706;
+  --warning-text: #B45309;
+
+  --bg: #F9FBF9;
+  --on-bg: #1B4332;
+  --surface: #F9FBF9;
+  --surface-dim: #E4ECE6;
+  --surface-bright: #FFFFFF;
+  --surface-lowest: #FFFFFF;
+  --surface-low: #F1F6F2;
+  --surface-container: #E8F0EA;
+  --surface-high: #DCE7DF;
+  --surface-highest: #D0DDD4;
+  --on-surface: #1B4332;
+  --surface-variant: #DBE5DD;
+  --on-surface-variant: #374151;
+
+  --outline: #6B7280;
+  --outline-variant: #C7D6CB;
+  --focus-ring: #2D6A4F;
+
+  /* Elevation Shadows */
+  --shadow-subtle: 0 2px 8px rgba(27, 67, 50, 0.06);
+  --shadow-floating: 0 8px 24px rgba(27, 67, 50, 0.10);
+  --shadow-elevated: 0 16px 40px rgba(27, 67, 50, 0.14);
+
+  /* Font Families */
+  --font-display: 'Crimson Pro', Georgia, Cambria, serif;
+  --font-sans: 'Commissioner', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing (8px base, 4px sub-step) */
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 16px;
+  --gutter-lg: 24px;
+  --gutter-xl: 32px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-default: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Motion Curves & Durations */
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-surface-in: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-out: cubic-bezier(0.3, 0, 1, 1);
+  --dur-fast: 150ms;
+  --dur-hover: 180ms;
+  --dur-surface: 250ms;
+  --dur-section: 600ms;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --primary: #95D4B3;
+  --on-primary: #003824;
+  --primary-container: #2D6A4F;
+  --on-primary-container: #D8F3DC;
+
+  --secondary: #75DAA8;
+  --on-secondary: #003823;
+  --secondary-container: #1B4332;
+  --on-secondary-container: #D8F3DC;
+
+  --tertiary: #F4A261;
+  --on-tertiary: #1B4332;
+  --tertiary-container: #6F3800;
+  --on-tertiary-container: #FFDCC4;
+
+  --error: #FFB4AB;
+  --on-error: #690005;
+  --error-container: #93000A;
+  --on-error-container: #FFDAD6;
+
+  --success: #95D4B3;
+  --warning-icon: #FBBF24;
+  --warning-text: #FBBF24;
+
+  /* Never pure black #000000 — deep smoked forest charcoal #111814 */
+  --bg: #111814;
+  --on-bg: #E8F0EA;
+  --surface: #111814;
+  --surface-dim: #0B100D;
+  --surface-bright: #243029;
+  --surface-lowest: #0A0E0C;
+  --surface-low: #16201B;
+  --surface-container: #1C2822;
+  --surface-high: #25342C;
+  --surface-highest: #2F4037;
+  --on-surface: #E8F0EA;
+  --surface-variant: #2A3830;
+  --on-surface-variant: #BFC9C1;
+
+  --outline: #8A938C;
+  --outline-variant: #37473E;
+  --focus-ring: #95D4B3;
+
+  --shadow-subtle: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.34);
+}

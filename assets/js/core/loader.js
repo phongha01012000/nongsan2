@@ -1,31 +1,51 @@
 // =============================================================================
-// NÔNG SẢN TÚ ĐỨC — SCRIPT LOADER (single manifest of load order for all pages)
-// Usage (end of <body>):  <script src="assets/js/core/loader.js" data-page="home"></script>
-// Pages: home | product | contact
-// Scripts are injected with async=false so execution order == list order.
+// NÔNG SẢN TÚ ĐỨC — SCRIPT LOADER (single manifest of load order for all 7 pages)
+// Pages: home | catalog | product | services | about | contact | checkout
 // =============================================================================
 
 (function () {
+  // Prevent flash of wrong theme before scripts load
+  try {
+    if (localStorage.getItem('nstd_theme_v1') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+
   const current = document.currentScript;
   const page = current && current.dataset.page;
   const BASE = 'assets/js/';
 
-  const CORE = ['core/utils.js', 'core/storage.js', 'core/app.js'];
+  const DATA_COMMON = [
+    'data/site.js',
+    'data/backgrounds.js',
+    'data/i18n.js',
+    'data/catalog.js'
+  ];
+
+  const CORE = [
+    'core/utils.js',
+    'core/storage.js',
+    'core/motion.js',
+    'core/seo.js',
+    'core/app.js'
+  ];
 
   const SHELL = [
     'components/icons.js',
-    // layout
+    'components/section-shell.js',
+    // layout (01 Navigation)
     'components/layout/brand.js',
     'components/layout/topbar.js',
     'components/layout/navigation.js',
     'components/layout/search-box.js',
     'components/layout/language-switcher.js',
+    'components/layout/theme-toggle.js',
     'components/layout/user-menu.js',
     'components/layout/cart-button.js',
     'components/layout/mobile-menu.js',
     'components/layout/header.js',
     'components/layout/footer.js',
-    // overlays
+    // overlays (06 Form & Feedback + 04 E-commerce Drawers)
     'components/overlays/toast.js',
     'components/overlays/floating-actions.js',
     'components/overlays/auth-modal.js',
@@ -37,19 +57,30 @@
 
   const PAGES = {
     home: [
-      'data/site.js', 'data/i18n.js', 'data/catalog.js', 'data/reviews.js',
+      ...DATA_COMMON, 'data/founders.js', 'data/reviews.js',
       ...CORE, ...SHELL,
       'components/cards/product-card.js',
       'sections/home/quality.js',
       'sections/home/hero.js',
-      'sections/home/catalog.js',
+      'sections/home/categories.js',
+      'sections/home/featured.js',
+      'sections/home/regions.js',
       'sections/home/story.js',
       'sections/home/process.js',
+      'sections/home/sustainability.js',
       'sections/home/reviews.js',
+      'sections/home/final-cta.js',
       'pages/home.page.js'
     ],
+    catalog: [
+      ...DATA_COMMON,
+      ...CORE, ...SHELL,
+      'components/cards/product-card.js',
+      'sections/home/catalog.js',
+      'pages/catalog.page.js'
+    ],
     product: [
-      'data/site.js', 'data/i18n.js', 'data/catalog.js',
+      ...DATA_COMMON,
       ...CORE, ...SHELL,
       'components/cards/product-card.js',
       'sections/product/breadcrumb.js',
@@ -60,15 +91,40 @@
       'sections/product/details.js',
       'pages/product-detail.page.js'
     ],
+    services: [
+      ...DATA_COMMON, 'data/founders.js', 'data/reviews.js',
+      ...CORE, ...SHELL,
+      'components/cards/product-card.js',
+      'sections/home/process.js',
+      'sections/services/page-sections.js',
+      'pages/services.page.js'
+    ],
+    about: [
+      ...DATA_COMMON, 'data/founders.js',
+      ...CORE, ...SHELL,
+      'sections/contact/founders.js',
+      'sections/home/regions.js',
+      'sections/home/sustainability.js',
+      'sections/home/final-cta.js',
+      'sections/about/page-sections.js',
+      'pages/about.page.js'
+    ],
     contact: [
-      'data/site.js', 'data/i18n.js', 'data/catalog.js', 'data/founders.js',
+      ...DATA_COMMON, 'data/founders.js',
       ...CORE, ...SHELL,
       'sections/contact/hero.js',
       'sections/contact/founders.js',
       'sections/contact/form.js',
       'sections/contact/locations.js',
       'sections/contact/inquiry.js',
+      'sections/contact/faq.js',
       'pages/contact.page.js'
+    ],
+    checkout: [
+      ...DATA_COMMON,
+      ...CORE, ...SHELL,
+      'sections/checkout/page-sections.js',
+      'pages/checkout.page.js'
     ]
   };
 

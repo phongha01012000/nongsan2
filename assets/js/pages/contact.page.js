@@ -1,14 +1,14 @@
 // =============================================================================
-// CONTACT PAGE CONTROLLER — form handling & section composition
-// (markup lives in sections/contact/*)
+// CONTACT PAGE CONTROLLER — Inline Validation, Founder Routing & FAQ
 // =============================================================================
 
 window.ContactPage = (function () {
   const S = NSTD.sections.contact;
   const MOUNTS = [
     ['contact-hero', S.hero],
-    ['contact-founders', S.founders],
-    ['contact-inquiry', S.inquiry]
+    ['contact-founders', () => S.founders(true)],
+    ['contact-inquiry', S.inquiry],
+    ['contact-faq', S.faq]
   ];
 
   let lastSubmission = null;
@@ -21,8 +21,8 @@ window.ContactPage = (function () {
     const targetLabel = { tu: t('ctFormTargetTu'), duc: t('ctFormTargetDuc'), all: t('ctFormTargetAll') }[targetKey] || targetKey;
 
     box.innerHTML = `
-      <p><strong>#${escapeHtml(code)}</strong> — ${escapeHtml(targetLabel)}</p>
-      <p><strong>${tx('authFullName')}:</strong> ${escapeHtml(name)} (${escapeHtml(phone)})${email ? ` • ${escapeHtml(email)}` : ''}</p>
+      <p><strong class="price-mono text-forest-primary">#${escapeHtml(code)}</strong> — ${escapeHtml(targetLabel)}</p>
+      <p><strong>${tx('authFullName')}:</strong> ${escapeHtml(name)} (<span class="price-mono">${escapeHtml(phone)}</span>)${email ? ` • ${escapeHtml(email)}` : ''}</p>
       <p><strong>${tx('ctFormMessage')}:</strong> ${escapeHtml(message)}</p>
     `;
     document.getElementById('contact-success')?.classList.remove('hidden');
@@ -31,7 +31,6 @@ window.ContactPage = (function () {
   function renderContactPage() {
     document.title = NSTD.t('pageTitleContact');
 
-    // Keep whatever the visitor typed when the language changes
     const inquiryMount = document.getElementById('contact-inquiry');
     const draft = NSTD.captureFieldValues(inquiryMount);
 
@@ -43,6 +42,7 @@ window.ContactPage = (function () {
     NSTD.restoreFieldValues(document.getElementById('contact-inquiry'), draft);
     NSTD.syncUserFields();
     renderSubmissionSummary();
+    NSTD.observeReveals?.();
   }
 
   function selectFounderForForm(key) {
@@ -54,25 +54,29 @@ window.ContactPage = (function () {
 
   function submitContactForm(e) {
     e.preventDefault();
-    const value = (id) => document.getElementById(id).value.trim();
+    const form = document.getElementById('contact-form');
+    NSTD.clearFormErrors(form);
+
+    const value = (id) => document.getElementById(id)?.value.trim() || '';
     const name = value('contact-name');
     const phone = value('contact-phone');
     const email = value('contact-email');
     const message = value('contact-message');
     const targetKey = document.getElementById('contact-target').value;
 
-    if (!name || !phone || !message) {
-      NSTD.showToast(NSTD.t('authErrEmpty'), 'warning');
-      return;
-    }
+    let hasErr = false;
+    if (!name) { NSTD.setFieldError('contact-name', NSTD.t('errNameRequired')); hasErr = true; }
+    if (!NSTD.isValidPhone(phone)) { NSTD.setFieldError('contact-phone', NSTD.t('errPhoneInvalid')); hasErr = true; }
+    if (!message) { NSTD.setFieldError('contact-message', NSTD.t('errMessageRequired')); hasErr = true; }
+    if (hasErr) return;
 
     lastSubmission = { code: 'LH' + Math.floor(100000 + Math.random() * 900000), targetKey, name, phone, email, message };
     renderSubmissionSummary();
     document.getElementById('contact-message').value = '';
-    NSTD.showToast(NSTD.t('ctFormSuccessTitle'));
+    NSTD.showToast(NSTD.t('msgRequestSuccess'));
   }
 
-  NSTD.init({ activePage: 'contact', onRender: renderContactPage });
+  NSTD.init({ activePage: 'contact', initialNav: 'contact', onRender: renderContactPage });
 
   return { selectFounderForForm, submitContactForm };
 })();

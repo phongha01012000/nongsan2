@@ -1,5 +1,5 @@
 // =============================================================================
-// OVERLAYS — SHELL (mounts all modals/drawer/floating CTAs/toast, scroll lock)
+// OVERLAYS — SHELL (mounts modals, drawer, floating CTAs, toast & scroll lock)
 // =============================================================================
 
 (function (NSTD) {
@@ -27,7 +27,6 @@
     const mount = document.getElementById('shared-overlays-mount');
     if (!mount) return;
 
-    // Preserve anything the visitor has typed (cart address, consult form...) across re-render
     const draft = NSTD.captureFieldValues(mount);
 
     mount.innerHTML = `

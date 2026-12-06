@@ -4,25 +4,25 @@
 
 (function (NSTD) {
   NSTD.sections.product.breadcrumb = function (item) {
-    const { tx, escapeHtml, icon } = NSTD;
+    const { t, tx, icon, ui } = NSTD;
 
     const backButton = `
-      <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-leaf-mist/50 border border-forest-primary/15 text-sm font-semibold text-forest-deep transition-colors shadow-xs">
+      <a href="san-pham.html" class="touch-target inline-flex items-center gap-2 px-4 py-2 rounded-full glass-pill text-sm font-semibold text-forest-deep hover:text-forest-primary transition-colors no-underline">
         ${icon('arrow-left', 'w-4 h-4 text-forest-primary', 2.2)}
         <span>${tx('pdBackBtn')}</span>
       </a>
     `;
     if (!item) return backButton;
 
+    const trail = [
+      { label: t('pdBreadcrumbHome'), href: 'index.html' },
+      { label: t('pdBreadcrumbCatalog'), href: `san-pham.html?tab=${encodeURIComponent(item.categories[0])}` },
+      { label: item.name }
+    ];
+
     return `
       ${backButton}
-      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm text-gray-500">
-        <a href="index.html" class="hover:text-forest-primary">${tx('pdBreadcrumbHome')}</a>
-        <span>/</span>
-        <a href="index.html?tab=${encodeURIComponent(item.categories[0])}" class="hover:text-forest-primary">${tx('pdBreadcrumbCatalog')}</a>
-        <span>/</span>
-        <span class="text-forest-deep font-semibold truncate max-w-[200px] sm:max-w-xs">${escapeHtml(item.name)}</span>
-      </nav>
+      ${ui.breadcrumb(trail, false)}
     `;
   };
 })(window.NSTD);
