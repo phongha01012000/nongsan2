@@ -7,21 +7,21 @@
     const { tx, icon, ui } = NSTD;
     const cards = [
       {
-        href: 'san-pham.html?tab=nong-san',
+        href: 'products.html?tab=nong-san',
         img: 'assets/images/products/cam-tay-nguyen.jpg',
         countKey: 'cat1Count',
         titleKey: 'cat1Title',
         descKey: 'cat1Desc'
       },
       {
-        href: 'san-pham.html?tab=do-uong-duoc-lieu',
+        href: 'products.html?tab=do-uong-duoc-lieu',
         img: 'assets/images/products/cao-ich-mau.jpg',
         countKey: 'cat2Count',
         titleKey: 'cat2Title',
         descKey: 'cat2Desc'
       },
       {
-        href: 'dich-vu.html',
+        href: 'services.html',
         img: 'assets/images/services/giong-cay-trong.jpg',
         countKey: 'cat3Count',
         titleKey: 'cat3Title',

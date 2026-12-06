@@ -4,8 +4,10 @@
 
 window.ProductDetailPage = (function () {
   const P = NSTD.sections.product;
+  const urlParams = new URLSearchParams(window.location.search);
   const pdState = {
-    id: new URLSearchParams(window.location.search).get('id') || new URLSearchParams(window.location.search).get('slug') || 'ca-phe-tay-nguyen',
+    id: urlParams.get('id') || urlParams.get('slug') || 'ca-phe-tay-nguyen',
+    selectedVariantId: urlParams.get('variant') || null,
     qty: 1,
     activeImageIdx: 0
   };
@@ -25,16 +27,46 @@ window.ProductDetailPage = (function () {
     });
   }
 
+  function selectVariant(variantId) {
+    const item = NSTD.getItemById(pdState.id);
+    if (!item || item.type === 'service') return;
+    const variant = NSTD.resolveItemVariant(item, variantId);
+    pdState.selectedVariantId = variant.id;
+
+    const priceEl = document.getElementById('pd-price-live');
+    const unitEl = document.getElementById('pd-unit-live');
+    const totalEl = document.getElementById('pd-subtotal-live');
+    if (priceEl) priceEl.textContent = NSTD.formatVND(variant.price);
+    if (unitEl) unitEl.textContent = `/ ${variant.label}`;
+    if (totalEl) totalEl.textContent = NSTD.formatVND(variant.price * pdState.qty);
+
+    document.querySelectorAll('.pd-variant-btn').forEach(btn => {
+      const active = btn.dataset.variantId === variant.id;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      btn.className = P.variantChipClass(active);
+      const checkEl = btn.querySelector('.pd-variant-check');
+      if (checkEl) checkEl.classList.toggle('hidden', !active);
+    });
+
+    try {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('variant', variant.id);
+      window.history.replaceState(null, '', nextUrl.toString());
+    } catch (e) {}
+  }
+
   function adjustQty(delta) {
     pdState.qty = Math.max(1, Math.min(50, pdState.qty + delta));
     const item = NSTD.getItemById(pdState.id);
+    const variant = item ? NSTD.resolveItemVariant(item, pdState.selectedVariantId) : null;
     const qtyEl = document.getElementById('pd-qty-val');
     const totalEl = document.getElementById('pd-subtotal-live');
     if (qtyEl) qtyEl.textContent = pdState.qty;
-    if (totalEl && item) totalEl.textContent = NSTD.formatVND(item.price * pdState.qty);
+    if (totalEl && variant) totalEl.textContent = NSTD.formatVND(variant.price * pdState.qty);
   }
 
   const getQty = () => pdState.qty;
+  const getSelectedVariantId = () => pdState.selectedVariantId;
 
   function renderRelatedProducts(currentItem) {
     document.getElementById('pd-related-eyebrow').textContent = NSTD.t('pdRelatedEyebrow');
@@ -72,11 +104,16 @@ window.ProductDetailPage = (function () {
     relatedSection.classList.remove('hidden');
     if (pdState.activeImageIdx >= P.getGallery(item).length) pdState.activeImageIdx = 0;
 
+    const activeVariant = item.type === 'service'
+      ? null
+      : NSTD.resolveItemVariant(item, pdState.selectedVariantId);
+    if (activeVariant) pdState.selectedVariantId = activeVariant.id;
+
     mainContainer.innerHTML = `
       <div class="glass-card rounded-3xl p-5 sm:p-8 lg:p-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           ${P.gallery(item, pdState.activeImageIdx)}
-          ${P.summary(item, pdState.qty)}
+          ${P.summary(item, pdState.qty, activeVariant)}
         </div>
         ${P.details(item)}
       </div>
@@ -88,5 +125,5 @@ window.ProductDetailPage = (function () {
 
   NSTD.init({ activePage: 'product', initialNav: 'catalog', onRender: renderProductDetail });
 
-  return { selectGalleryImage, adjustQty, getQty };
+  return { selectGalleryImage, selectVariant, adjustQty, getQty, getSelectedVariantId };
 })();

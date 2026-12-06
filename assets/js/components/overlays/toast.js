@@ -4,7 +4,7 @@
 
 (function (NSTD) {
   NSTD.ui.toastContainer = function () {
-    return `<div id="toast-container" aria-live="polite" class="fixed top-20 right-4 sm:right-6 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>`;
+    return `<div id="toast-container" aria-live="polite" style="top: 128px;" class="fixed right-4 sm:right-6 z-[70] flex flex-col gap-2.5 pointer-events-none"></div>`;
   };
 
   function showToast(message, variant = 'success') {

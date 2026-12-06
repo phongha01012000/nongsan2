@@ -17,7 +17,7 @@
         descKey: 'regTNDesc',
         itemsKey: 'regTNItems',
         ctaKey: 'regTNCta',
-        href: 'san-pham.html?tab=nong-san&region=tay-nguyen'
+        href: 'products.html?tab=nong-san&region=tay-nguyen'
       },
       {
         img: BG.regionNamBo,
@@ -27,7 +27,7 @@
         descKey: 'regNBDesc',
         itemsKey: 'regNBItems',
         ctaKey: 'regNBCta',
-        href: 'san-pham.html?tab=nong-san&region=nam-bo'
+        href: 'products.html?tab=nong-san&region=nam-bo'
       }
     ];
 

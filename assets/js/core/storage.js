@@ -114,6 +114,7 @@ window.NSTD = window.NSTD || {};
         .filter(entry => entry && typeof entry.id === 'string' && Number.isFinite(Number(entry.qty)))
         .map(entry => ({
           id: entry.id,
+          variantId: typeof entry.variantId === 'string' && entry.variantId ? entry.variantId : null,
           qty: Math.max(1, Math.min(99, Math.floor(Number(entry.qty))))
         }));
     } catch (e) {

@@ -1,8 +1,22 @@
-/san-pham               /san-pham.html                  200
+# English clean routes
+/products               /products.html                  200
+/products/:slug         /product-detail.html?id=:slug   200
+/services               /services.html                  200
+/about                  /about.html                     200
+/contact                /contact.html                   200
+/cart                   /cart.html                      200
+/checkout               /cart.html                      200
+
+# Legacy Vietnamese routes (kept for backwards compatibility)
+/san-pham               /products.html                  200
+/san-pham.html          /products.html                  301
 /san-pham/:slug         /product-detail.html?id=:slug   200
-/dich-vu                /dich-vu.html                   200
-/ve-chung-toi           /ve-chung-toi.html              200
-/nguon-goc-nong-san     /ve-chung-toi.html              200
+/dich-vu                /services.html                  200
+/dich-vu.html           /services.html                  301
+/ve-chung-toi           /about.html                     200
+/ve-chung-toi.html      /about.html                     301
+/nguon-goc-nong-san     /about.html                     200
 /lien-he                /contact.html                   200
-/gio-hang               /gio-hang.html                  200
-/thanh-toan             /gio-hang.html                  200
+/gio-hang               /cart.html                      200
+/gio-hang.html          /cart.html                      301
+/thanh-toan             /cart.html                      200

@@ -1,5 +1,5 @@
 // =============================================================================
-// ABOUT & TRACEABILITY PAGE CONTROLLER (ve-chung-toi.html)
+// ABOUT & TRACEABILITY PAGE CONTROLLER (about.html)
 // =============================================================================
 
 window.AboutPage = (function () {
@@ -12,6 +12,7 @@ window.AboutPage = (function () {
     mount.innerHTML = [
       ABT.hero(),
       ABT.missionAndTraceability(),
+      ABT.traceabilityAndCalendar(),
       NSTD.sections.home.regions(),
       NSTD.sections.contact.founders(false),
       NSTD.sections.home.sustainability(),
@@ -26,5 +27,10 @@ window.AboutPage = (function () {
     onRender: renderPage
   });
 
-  return { renderPage };
+  return {
+    renderPage,
+    updateTraceLookup: (...args) => ABT.updateTraceLookup(...args),
+    selectCalendarMonth: (...args) => ABT.selectCalendarMonth(...args),
+    selectCalendarRegion: (...args) => ABT.selectCalendarRegion(...args)
+  };
 })();

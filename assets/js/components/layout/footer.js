@@ -6,19 +6,19 @@
   function renderFooter() {
     const mount = document.getElementById('shared-footer-mount');
     if (!mount) return;
-    const { t, tx, icon } = NSTD;
-    const { hotlineRaw, hotlineDisplay, email, zaloUrl } = window.NSTD_DATA.SITE;
+    const { t, tx, escapeHtml, icon } = NSTD;
+    const { version, hotlineRaw, hotlineDisplay, email, zaloUrl, developer } = window.NSTD_DATA.SITE;
 
     const regionLinks = [
-      ['san-pham.html?tab=nong-san&region=tay-nguyen', 'footerLinkTN'],
-      ['san-pham.html?tab=nong-san&region=nam-bo', 'footerLinkNB'],
-      ['san-pham.html?tab=do-uong-duoc-lieu', 'footerLinkBev'],
-      ['dich-vu.html', 'footerLinkSrv']
+      ['products.html?tab=nong-san&region=tay-nguyen', 'footerLinkTN'],
+      ['products.html?tab=nong-san&region=nam-bo', 'footerLinkNB'],
+      ['products.html?tab=do-uong-duoc-lieu', 'footerLinkBev'],
+      ['services.html', 'footerLinkSrv']
     ].map(([href, key]) => `<li><a href="${href}" class="hover:text-[#95D4B3] transition-colors inline-block py-1 no-underline">${tx(key)}</a></li>`).join('');
 
     const pageLinks = [
-      ['ve-chung-toi.html', 'footerLinkAbout'],
-      ['gio-hang.html', 'footerLinkCheckout'],
+      ['about.html', 'footerLinkAbout'],
+      ['cart.html', 'footerLinkCheckout'],
       ['contact.html', 'footerLinkFounders']
     ].map(([href, key]) => `<li><a href="${href}" class="hover:text-[#F4A261] transition-colors inline-block py-1 no-underline">${tx(key)}</a></li>`).join('');
 
@@ -76,10 +76,34 @@
             </div>
           </div>
 
-          <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/70">
+          <div class="pt-6 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/70">
             <p>${tx('footerCopy')}</p>
             <p class="px-3 py-1 rounded-full bg-white/10 text-[#FFE8D6] font-medium">${tx('footerAge')}</p>
           </div>
+
+          ${developer ? `
+            <div class="mt-5 pt-4 sm:pr-20 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/65">
+              <div class="flex flex-col items-center sm:items-start gap-1">
+                <span>
+                  ${tx('footerDevBy')}
+                  ${developer.portfolioUrl
+                    ? `<a href="${escapeHtml(developer.portfolioUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-white/95 hover:text-[#95D4B3] transition-colors no-underline">${escapeHtml(developer.name)}</a>`
+                    : `<strong class="font-semibold text-white/95">${escapeHtml(developer.name)}</strong>`}
+                </span>
+                ${version ? `<span class="price-mono text-[11px] text-[#D8F3DC]/80">version ${escapeHtml(version)}</span>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+                <span class="text-white/65">${tx('footerDevCta')}</span>
+                <a href="tel:${escapeHtml(developer.phoneRaw)}" class="touch-target min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 transition-colors no-underline">
+                  ${icon('phone', 'w-3.5 h-3.5 text-[#52B788]')}
+                  <span class="price-mono font-medium">${escapeHtml(developer.phoneDisplay)}</span>
+                </a>
+                <a href="${escapeHtml(developer.zaloUrl)}" target="_blank" rel="noopener noreferrer" class="touch-target min-h-[36px] inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/10 hover:bg-[#0068FF] text-white/90 hover:text-white font-semibold transition-colors no-underline">
+                  <span>${tx('footerDevZalo')}</span>
+                </a>
+              </div>
+            </div>
+          ` : ''}
         </div>
       </footer>
     `;

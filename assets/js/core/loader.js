@@ -97,6 +97,7 @@
       'components/cards/product-card.js',
       'sections/home/process.js',
       'sections/services/page-sections.js',
+      'sections/services/estimator.js',
       'pages/services.page.js'
     ],
     about: [
@@ -107,6 +108,7 @@
       'sections/home/sustainability.js',
       'sections/home/final-cta.js',
       'sections/about/page-sections.js',
+      'sections/about/traceability-calendar.js',
       'pages/about.page.js'
     ],
     contact: [
@@ -134,9 +136,10 @@
     return;
   }
 
+  const ASSET_VERSION = 'v1.0.1-3';
   files.forEach(function (file) {
     const el = document.createElement('script');
-    el.src = BASE + file;
+    el.src = BASE + file + '?v=' + ASSET_VERSION;
     el.async = false;
     el.onerror = function () { console.error('[NSTD loader] Failed to load ' + file); };
     document.body.appendChild(el);

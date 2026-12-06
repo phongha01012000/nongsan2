@@ -22,7 +22,7 @@ window.NSTD = window.NSTD || {};
         .join('');
 
       return `
-        <article style="animation-delay:${delay}ms" class="card-enter group glass-card glass-card-interactive rounded-2xl overflow-hidden flex flex-col">
+        <article style="animation-delay:${delay}ms" class="card-enter col-span-2 md:col-span-1 group glass-card glass-card-interactive rounded-2xl overflow-hidden flex flex-col">
           <a href="${detailUrl}" class="block relative aspect-[3/2] overflow-hidden bg-cream-soft">
             <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="NSTD.handleImgError(this)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
             <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -61,6 +61,9 @@ window.NSTD = window.NSTD || {};
       `;
     }
 
+    const defaultVariant = NSTD.getDefaultVariant ? NSTD.getDefaultVariant(item) : { id: 'default', price: item.price, label: item.unit };
+    const variantCount = Array.isArray(item.variants) ? item.variants.length : 0;
+
     return `
       <article style="animation-delay:${delay}ms" class="card-enter group glass-card glass-card-interactive rounded-2xl overflow-hidden flex flex-col">
         <a href="${detailUrl}" class="block relative aspect-square overflow-hidden bg-cream-soft">
@@ -74,6 +77,11 @@ window.NSTD = window.NSTD || {};
           ${item.lotCode ? `
             <span class="hidden sm:inline-block absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#1B4332]/80 text-[#E8F0EA] price-mono text-[11px]">
               ${escapeHtml(item.lotCode)}
+            </span>
+          ` : ''}
+          ${variantCount > 1 ? `
+            <span class="hidden sm:inline-block absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full glass-pill text-[11px] font-semibold text-forest-deep shadow-xs">
+              ${tx('pdVariantCount', variantCount)}
             </span>
           ` : ''}
         </a>
@@ -90,7 +98,7 @@ window.NSTD = window.NSTD || {};
             </span>
           </div>
 
-          <h3 class="font-semibold text-sm sm:text-lg text-forest-deep group-hover:text-forest-primary transition-colors leading-snug mb-1.5 line-clamp-2">
+          <h3 class="font-display font-bold text-base sm:text-lg text-forest-deep group-hover:text-forest-primary transition-colors leading-snug mb-1.5 line-clamp-2">
             <a href="${detailUrl}" class="no-underline">${escapeHtml(item.name)}</a>
           </h3>
 
@@ -104,13 +112,13 @@ window.NSTD = window.NSTD || {};
 
           <div class="mt-auto pt-2.5 sm:pt-3 border-t border-forest-primary/12 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="min-w-0">
-              <span class="price-mono font-bold text-base sm:text-lg text-forest-deep block leading-tight">${formatVND(item.price)}</span>
-              <span class="text-[11px] sm:text-xs text-body-ink opacity-80 block truncate">/ ${escapeHtml(item.unit)}</span>
+              <span class="price-mono font-bold text-base sm:text-lg text-forest-deep block leading-tight">${formatVND(defaultVariant.price)}</span>
+              <span class="text-[11px] sm:text-xs text-body-ink opacity-80 block truncate">/ ${escapeHtml(defaultVariant.label)}</span>
             </div>
 
             <button
               type="button"
-              onclick="NSTD.addToCart('${escapeHtml(item.id)}', 1)"
+              onclick="NSTD.addToCart('${escapeHtml(item.id)}', 1, false, '${escapeHtml(defaultVariant.id)}')"
               class="touch-target w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl btn-cta-amber text-xs sm:text-sm shadow-xs active:scale-[0.98] shrink-0"
             >
               ${icon('plus', 'w-4 h-4', 2.3)}

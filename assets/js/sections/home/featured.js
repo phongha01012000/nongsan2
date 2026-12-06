@@ -11,7 +11,7 @@
       .map(NSTD.getLocalizedItem);
 
     const actionHtml = `
-      <a href="san-pham.html" class="touch-target inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass-card-subtle text-forest-primary hover:text-forest-deep text-sm font-bold transition-colors no-underline">
+      <a href="products.html" class="touch-target inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass-card-subtle text-forest-primary hover:text-forest-deep text-sm font-bold transition-colors no-underline">
         <span>${tx('featViewAll')}</span>
         ${icon('arrow-right', 'w-4 h-4', 2.2)}
       </a>

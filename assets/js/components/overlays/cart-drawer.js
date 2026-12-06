@@ -1,6 +1,6 @@
 // =============================================================================
 // NÔNG SẢN TÚ ĐỨC — ELEVATED GLASS CART DRAWER & QUICK CHECKOUT COMPONENT
-// Explicit labels, inline validation, tabular-nums VND, link to gio-hang.html
+// Explicit labels, inline validation, tabular-nums VND, link to cart.html
 // =============================================================================
 
 window.NSTD = window.NSTD || {};
@@ -68,13 +68,19 @@ window.NSTD = window.NSTD || {};
             <button type="button" onclick="NSTD.placeQuickOrder()" class="touch-target py-2.5 px-4 rounded-xl btn-cta-amber text-sm shadow-xs">${tx('cartQuickOrder')}</button>
             <button type="button" onclick="NSTD.exportOrderToZalo()" class="touch-target py-2.5 px-4 rounded-xl bg-[#0068FF] hover:bg-[#0055D4] text-white font-semibold text-sm shadow-xs transition-colors">${tx('cartExportZalo')}</button>
           </div>
-          <a href="gio-hang.html" class="touch-target w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl glass-card-subtle text-xs font-semibold text-forest-primary hover:text-forest-deep no-underline">
+          <a href="cart.html" class="touch-target w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl glass-card-subtle text-xs font-semibold text-forest-primary hover:text-forest-deep no-underline">
             <span>${tx('cartViewFullBtn')}</span>
             ${icon('arrow-right', 'w-3.5 h-3.5')}
           </a>
         </div>
       </aside>
     `;
+  }
+
+  function isSameCartEntry(entry, id, targetVariantId, defaultVariantId) {
+    if (entry.id !== id) return false;
+    const entryVariant = entry.variantId || defaultVariantId;
+    return entryVariant === targetVariantId;
   }
 
   function getCartSummary() {
@@ -85,7 +91,16 @@ window.NSTD = window.NSTD || {};
       .map(entry => {
         const item = NSTD.getItemById(entry.id);
         if (!item || item.type !== 'product') return null;
-        return { ...item, qty: entry.qty, lineTotal: item.price * entry.qty };
+        const variant = NSTD.resolveItemVariant(item, entry.variantId);
+        return {
+          ...item,
+          variantId: variant.id,
+          variantLabel: variant.label,
+          price: variant.price,
+          unit: variant.label,
+          qty: entry.qty,
+          lineTotal: variant.price * entry.qty
+        };
       })
       .filter(Boolean);
 
@@ -97,45 +112,55 @@ window.NSTD = window.NSTD || {};
     return { lines, totalCount, subtotal, shipping, total, hasAlcohol };
   }
 
-  function addToCart(id, qty = 1, openDrawerAfter = false) {
+  function addToCart(id, qty = 1, openDrawerAfter = false, variantId = null) {
     const product = NSTD.getItemById(id);
     if (!product || product.type !== 'product') return;
 
     const state = NSTD.getState();
+    const defaultVariant = NSTD.getDefaultVariant(product);
+    const variant = NSTD.resolveItemVariant(product, variantId);
     const safeQty = Math.max(1, Math.min(99, Math.floor(Number(qty) || 1)));
-    const existing = state.cart.find(item => item.id === id);
+    const existing = state.cart.find(item => isSameCartEntry(item, id, variant.id, defaultVariant.id));
     if (existing) {
+      existing.variantId = variant.id;
       existing.qty = Math.min(99, existing.qty + safeQty);
     } else {
-      state.cart.push({ id, qty: safeQty });
+      state.cart.push({ id, variantId: variant.id, qty: safeQty });
     }
 
     NSTD.storage.saveCart(state.cart);
     renderCart(true);
     window.CheckoutPage?.render?.();
-    NSTD.showToast?.(NSTD.t('cartAddedToast', product.name, safeQty));
+    const toastName = product.variants?.length > 1 ? `${product.name} (${variant.label})` : product.name;
+    NSTD.showToast?.(NSTD.t('cartAddedToast', toastName, safeQty));
 
     if (openDrawerAfter) {
-      window.location.href = 'gio-hang.html';
+      window.location.href = 'cart.html';
     }
   }
 
-  function updateCartQty(id, delta) {
+  function updateCartQty(id, delta, variantId = null) {
     const state = NSTD.getState();
-    const entry = state.cart.find(item => item.id === id);
+    const product = NSTD.getItemById(id);
+    const defaultVariantId = product ? NSTD.getDefaultVariant(product).id : 'default';
+    const targetVariantId = variantId || defaultVariantId;
+    const entry = state.cart.find(item => isSameCartEntry(item, id, targetVariantId, defaultVariantId));
     if (!entry) return;
     entry.qty = Math.min(99, entry.qty + delta);
     if (entry.qty <= 0) {
-      state.cart = state.cart.filter(item => item.id !== id);
+      state.cart = state.cart.filter(item => !isSameCartEntry(item, id, targetVariantId, defaultVariantId));
     }
     NSTD.storage.saveCart(state.cart);
     renderCart(false);
     window.CheckoutPage?.render?.();
   }
 
-  function removeFromCart(id) {
+  function removeFromCart(id, variantId = null) {
     const state = NSTD.getState();
-    state.cart = state.cart.filter(item => item.id !== id);
+    const product = NSTD.getItemById(id);
+    const defaultVariantId = product ? NSTD.getDefaultVariant(product).id : 'default';
+    const targetVariantId = variantId || defaultVariantId;
+    state.cart = state.cart.filter(item => !isSameCartEntry(item, id, targetVariantId, defaultVariantId));
     NSTD.storage.saveCart(state.cart);
     renderCart(false);
     window.CheckoutPage?.render?.();
@@ -174,7 +199,7 @@ window.NSTD = window.NSTD || {};
           </div>
           <h4 class="font-bold text-forest-deep text-base mb-1">${tx('cartEmptyTitle')}</h4>
           <p class="text-sm text-body-ink mb-5">${tx('cartEmptyDesc')}</p>
-          <a href="san-pham.html" onclick="NSTD.closeCart()" class="touch-target inline-flex items-center px-5 py-2.5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-sm font-semibold transition-colors no-underline">${tx('cartExploreBtn')}</a>
+          <a href="products.html" onclick="NSTD.closeCart()" class="touch-target inline-flex items-center px-5 py-2.5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white text-sm font-semibold transition-colors no-underline">${tx('cartExploreBtn')}</a>
         </div>
       `;
       return;
@@ -193,30 +218,38 @@ window.NSTD = window.NSTD || {};
         : t('cartFreeShipRemain', formatVND(FREE_SHIP_THRESHOLD - subtotal));
     }
 
-    container.innerHTML = lines.map(line => `
+    container.innerHTML = lines.map(line => {
+      const detailHref = `product-detail.html?id=${encodeURIComponent(line.id)}&variant=${encodeURIComponent(line.variantId)}`;
+      const safeId = escapeHtml(line.id);
+      const safeVarId = escapeHtml(line.variantId);
+      return `
       <div class="flex gap-3 p-3 rounded-2xl glass-card-subtle">
-        <a href="product-detail.html?id=${encodeURIComponent(line.id)}" class="w-16 h-16 rounded-xl overflow-hidden bg-cream-soft shrink-0">
+        <a href="${detailHref}" class="w-16 h-16 rounded-xl overflow-hidden bg-cream-soft shrink-0">
           <img src="${escapeHtml(line.image)}" alt="${escapeHtml(line.name)}" onerror="NSTD.handleImgError(this)" class="w-full h-full object-cover" />
         </a>
         <div class="flex-1 min-w-0">
           <div class="flex items-start justify-between gap-2">
-            <a href="product-detail.html?id=${encodeURIComponent(line.id)}" class="font-semibold text-sm text-forest-deep hover:text-forest-primary line-clamp-2 leading-snug no-underline">${escapeHtml(line.name)}</a>
-            <button type="button" onclick="NSTD.removeFromCart('${escapeHtml(line.id)}')" aria-label="${escapeHtml(t('ariaRemove'))}" class="touch-target min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-error-red shrink-0">
+            <a href="${detailHref}" class="font-semibold text-sm text-forest-deep hover:text-forest-primary line-clamp-2 leading-snug no-underline">${escapeHtml(line.name)}</a>
+            <button type="button" onclick="NSTD.removeFromCart('${safeId}', '${safeVarId}')" aria-label="${escapeHtml(t('ariaRemove'))}" class="touch-target min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-error-red shrink-0">
               ${icon('trash', 'w-4 h-4')}
             </button>
           </div>
-          <p class="text-xs text-body-ink opacity-80 mt-0.5"><span class="price-mono">${formatVND(line.price)}</span> / ${escapeHtml(line.unit)}</p>
+          <p class="text-xs text-body-ink opacity-85 mt-0.5 flex flex-wrap items-center gap-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-full glass-pill text-[11px] font-semibold text-forest-deep">${escapeHtml(line.variantLabel)}</span>
+            <span class="price-mono">${formatVND(line.price)}</span>
+          </p>
           <div class="flex items-center justify-between mt-2">
             <div class="inline-flex items-center rounded-xl glass-pill p-0.5">
-              <button type="button" onclick="NSTD.updateCartQty('${escapeHtml(line.id)}', -1)" aria-label="${tx('ariaQtyDec')}" class="touch-target w-11 h-11 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold text-sm flex items-center justify-center">−</button>
+              <button type="button" onclick="NSTD.updateCartQty('${safeId}', -1, '${safeVarId}')" aria-label="${tx('ariaQtyDec')}" class="touch-target w-11 h-11 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold text-sm flex items-center justify-center">−</button>
               <span class="price-mono px-2.5 text-xs font-bold text-forest-deep">${line.qty}</span>
-              <button type="button" onclick="NSTD.updateCartQty('${escapeHtml(line.id)}', 1)" aria-label="${tx('ariaQtyInc')}" class="touch-target w-11 h-11 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold text-sm flex items-center justify-center">+</button>
+              <button type="button" onclick="NSTD.updateCartQty('${safeId}', 1, '${safeVarId}')" aria-label="${tx('ariaQtyInc')}" class="touch-target w-11 h-11 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold text-sm flex items-center justify-center">+</button>
             </div>
             <span class="price-mono font-bold text-sm text-forest-primary">${formatVND(line.lineTotal)}</span>
           </div>
         </div>
       </div>
-    `).join('');
+      `;
+    }).join('');
 
     document.getElementById('cart-subtotal').textContent = formatVND(subtotal);
     document.getElementById('cart-shipping').textContent = shipping === 0 ? t('cartFree') : formatVND(shipping);

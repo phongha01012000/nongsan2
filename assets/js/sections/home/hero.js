@@ -36,7 +36,7 @@
               <p class="text-white/90 text-base sm:text-lg leading-relaxed max-w-2xl mb-8" data-reveal data-stagger="2">${tx('heroSubtitle')}</p>
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5" data-reveal data-stagger="3">
-                <a href="san-pham.html"
+                <a href="products.html"
                   class="touch-target inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl btn-cta-amber text-sm sm:text-base shadow-lg hover:-translate-y-0.5 no-underline">
                   <span>${tx('heroCtaExplore')}</span>
                   ${icon('arrow-right', 'w-4 h-4', 2.4)}

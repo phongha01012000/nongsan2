@@ -56,7 +56,37 @@ window.NSTD = window.NSTD || {};
 
   function getLocalizedItem(item) {
     const loc = item[state.lang] || item.vi;
-    return { ...item, ...loc };
+    const variants = Array.isArray(item.variants)
+      ? item.variants.map(v => {
+          const vLoc = v[state.lang] || v.vi || {};
+          return {
+            id: v.id,
+            price: v.price,
+            default: Boolean(v.default),
+            label: vLoc.label || loc.unit || ''
+          };
+        })
+      : [];
+    return { ...item, ...loc, variants };
+  }
+
+  function getDefaultVariant(item) {
+    if (!item) return null;
+    const variants = Array.isArray(item.variants) ? item.variants : [];
+    if (variants.length) {
+      return variants.find(v => v.default) || variants[0];
+    }
+    return { id: 'default', price: item.price, label: item.unit, default: true };
+  }
+
+  function resolveItemVariant(item, variantId = null) {
+    if (!item) return null;
+    const variants = Array.isArray(item.variants) ? item.variants : [];
+    if (variants.length) {
+      const matched = variantId ? variants.find(v => v.id === variantId) : null;
+      return matched || variants.find(v => v.default) || variants[0];
+    }
+    return { id: 'default', price: item.price, label: item.unit, default: true };
   }
 
   function getItemById(id) {
@@ -100,7 +130,7 @@ window.NSTD = window.NSTD || {};
     if (state.listenersBound) return;
     state.listenersBound = true;
 
-    // Close user dropdown on outside click
+    // Close user dropdown & search autocomplete on outside click
     document.addEventListener('click', (e) => {
       const wrap = document.getElementById('user-menu-wrapper');
       const dd = document.getElementById('user-dropdown');
@@ -108,11 +138,17 @@ window.NSTD = window.NSTD || {};
         dd.classList.add('hidden');
         document.getElementById('user-menu-btn')?.setAttribute('aria-expanded', 'false');
       }
+      const dSearch = document.getElementById('desktop-search-wrap');
+      const mSearch = document.getElementById('mobile-search-wrap');
+      if ((!dSearch || !dSearch.contains(e.target)) && (!mSearch || !mSearch.contains(e.target))) {
+        NSTD.closeSearchDropdown?.();
+      }
     });
 
     // Escape closes active modals & drawers and restores focus to trigger
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        NSTD.closeSearchDropdown?.();
         NSTD.closeAuthModal?.();
         NSTD.closeConsultModal?.();
         NSTD.closeOrderModal?.();
@@ -179,6 +215,8 @@ window.NSTD = window.NSTD || {};
     t,
     formatVND,
     getLocalizedItem,
+    getDefaultVariant,
+    resolveItemVariant,
     getItemById,
     tx,
     syncUserFields,

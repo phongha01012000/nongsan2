@@ -1,5 +1,5 @@
 // =============================================================================
-// CART & CHECKOUT PAGE CONTROLLER (gio-hang.html)
+// CART & CHECKOUT PAGE CONTROLLER (cart.html)
 // =============================================================================
 
 window.CheckoutPage = (function () {

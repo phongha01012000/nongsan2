@@ -12,7 +12,7 @@
       <div class="mb-8 space-y-3">
         ${ui.breadcrumb([
           { label: t('pdBreadcrumbHome'), href: 'index.html' },
-          { label: t('pdBreadcrumbCatalog'), href: 'san-pham.html' },
+          { label: t('pdBreadcrumbCatalog'), href: 'products.html' },
           { label: t('cartLabel') }
         ])}
         <span class="inline-block text-xs font-bold uppercase tracking-widest text-forest-primary">${tx('coPageEyebrow')}</span>
@@ -30,7 +30,7 @@
         </div>
         <h2 class="type-headline-md text-forest-deep mb-2">${tx('cartEmptyTitle')}</h2>
         <p class="text-sm sm:text-base text-body-ink mb-6">${tx('cartEmptyDesc')}</p>
-        <a href="san-pham.html" class="touch-target inline-flex items-center gap-2 px-7 py-3.5 rounded-xl btn-cta-amber text-sm sm:text-base no-underline">
+        <a href="products.html" class="touch-target inline-flex items-center gap-2 px-7 py-3.5 rounded-xl btn-cta-amber text-sm sm:text-base no-underline">
           <span>${tx('cartExploreBtn')}</span>
           ${icon('arrow-right', 'w-4 h-4', 2.2)}
         </a>
@@ -68,7 +68,7 @@
         <div class="flex flex-col sm:flex-row gap-3">
           <button type="button" onclick="NSTD.copyOrderTextAgain()" class="touch-target flex-1 py-3 px-5 rounded-xl bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm transition-colors">${tx('orderCopyBtn')}</button>
           <a href="${zaloUrl}" target="_blank" rel="noopener noreferrer" class="touch-target flex-1 inline-flex items-center justify-center py-3 px-5 rounded-xl btn-cta-amber text-sm no-underline">${tx('orderOpenZalo')}</a>
-          <a href="san-pham.html" class="touch-target flex-1 inline-flex items-center justify-center py-3 px-5 rounded-xl glass-pill text-forest-deep font-semibold text-sm no-underline">${tx('coContinueShop')}</a>
+          <a href="products.html" class="touch-target flex-1 inline-flex items-center justify-center py-3 px-5 rounded-xl glass-pill text-forest-deep font-semibold text-sm no-underline">${tx('coContinueShop')}</a>
         </div>
       </div>
     `;
@@ -100,7 +100,7 @@
           <section class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-forest-primary/15">
               <h2 class="font-display font-bold text-2xl text-forest-deep">${tx('cartTitle')} (${summary.totalCount})</h2>
-              <a href="san-pham.html" class="text-xs sm:text-sm font-semibold text-forest-primary hover:underline">${tx('coContinueShop')}</a>
+              <a href="products.html" class="text-xs sm:text-sm font-semibold text-forest-primary hover:underline">${tx('coContinueShop')}</a>
             </div>
 
             <div class="p-3.5 rounded-2xl glass-card-subtle">
@@ -111,18 +111,25 @@
             </div>
 
             <div class="space-y-3">
-              ${summary.lines.map(line => `
+              ${summary.lines.map(line => {
+                const detailHref = `product-detail.html?id=${encodeURIComponent(line.id)}&variant=${encodeURIComponent(line.variantId)}`;
+                const safeId = escapeHtml(line.id);
+                const safeVarId = escapeHtml(line.variantId);
+                return `
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl glass-card-subtle">
-                  <a href="product-detail.html?id=${encodeURIComponent(line.id)}" class="w-20 h-20 rounded-xl overflow-hidden bg-cream-soft shrink-0">
+                  <a href="${detailHref}" class="w-20 h-20 rounded-xl overflow-hidden bg-cream-soft shrink-0">
                     <img src="${escapeHtml(line.image)}" alt="${escapeHtml(line.name)}" onerror="NSTD.handleImgError(this)" class="w-full h-full object-cover" />
                   </a>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-start justify-between gap-2">
                       <div>
-                        <a href="product-detail.html?id=${encodeURIComponent(line.id)}" class="font-bold text-base text-forest-deep hover:text-forest-primary no-underline">${escapeHtml(line.name)}</a>
-                        <p class="text-xs text-body-ink mt-0.5">${escapeHtml(line.regionLabel)} • <span class="price-mono">${formatVND(line.price)}</span> / ${escapeHtml(line.unit)}</p>
+                        <a href="${detailHref}" class="font-bold text-base text-forest-deep hover:text-forest-primary no-underline">${escapeHtml(line.name)}</a>
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs text-body-ink mt-1">
+                          <span class="inline-block px-2.5 py-0.5 rounded-full glass-pill font-semibold text-forest-deep">${escapeHtml(line.variantLabel)}</span>
+                          <span>${escapeHtml(line.regionLabel)} • <span class="price-mono">${formatVND(line.price)}</span></span>
+                        </div>
                       </div>
-                      <button type="button" onclick="NSTD.removeFromCart('${escapeHtml(line.id)}')" aria-label="${tx('ariaRemove')}" class="touch-target w-10 h-10 rounded-full glass-pill flex items-center justify-center text-body-ink hover:text-error-red shrink-0">
+                      <button type="button" onclick="NSTD.removeFromCart('${safeId}', '${safeVarId}')" aria-label="${tx('ariaRemove')}" class="touch-target w-11 h-11 rounded-full glass-pill flex items-center justify-center text-body-ink hover:text-error-red shrink-0">
                         ${icon('trash', 'w-4 h-4')}
                       </button>
                     </div>
@@ -131,15 +138,16 @@
 
                     <div class="flex items-center justify-between mt-3">
                       <div class="inline-flex items-center rounded-xl glass-pill p-1">
-                        <button type="button" onclick="NSTD.updateCartQty('${escapeHtml(line.id)}', -1)" aria-label="${tx('ariaQtyDec')}" class="touch-target w-9 h-9 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold">−</button>
+                        <button type="button" onclick="NSTD.updateCartQty('${safeId}', -1, '${safeVarId}')" aria-label="${tx('ariaQtyDec')}" class="touch-target w-10 h-10 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold">−</button>
                         <span class="price-mono px-3 text-sm font-bold text-forest-deep">${line.qty}</span>
-                        <button type="button" onclick="NSTD.updateCartQty('${escapeHtml(line.id)}', 1)" aria-label="${tx('ariaQtyInc')}" class="touch-target w-9 h-9 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold">+</button>
+                        <button type="button" onclick="NSTD.updateCartQty('${safeId}', 1, '${safeVarId}')" aria-label="${tx('ariaQtyInc')}" class="touch-target w-10 h-10 rounded-lg hover:bg-forest-primary/10 text-forest-deep font-bold">+</button>
                       </div>
                       <span class="price-mono font-bold text-base text-forest-primary">${formatVND(line.lineTotal)}</span>
                     </div>
                   </div>
                 </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </section>
 

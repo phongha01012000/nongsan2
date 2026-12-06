@@ -21,7 +21,7 @@ window.HomePage = (function () {
   function handleLegacyUrlParams() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') || params.get('q')) {
-      window.location.replace('san-pham.html?' + params.toString());
+      window.location.replace('products.html?' + params.toString());
       return true;
     }
     if (params.get('section') === 'story') {

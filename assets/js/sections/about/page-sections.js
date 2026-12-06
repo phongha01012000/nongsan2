@@ -68,12 +68,12 @@
             </div>
             <div class="lg:col-span-5 grid grid-cols-2 gap-3">
               <div class="glass-card-subtle rounded-2xl p-4">
-                <span class="price-mono font-bold text-lg text-forest-primary block mb-1">TN-BMT / DM</span>
-                <p class="text-xs text-body-ink font-medium">${tx('regTNTitle')} (Đắk Lắk, Đắk Nông)</p>
+                <span class="price-mono font-bold text-base sm:text-lg text-forest-primary block mb-1">TN-BMT / DM / KP / DL</span>
+                <p class="text-xs text-body-ink font-medium">${tx('regTNTitle')} (${NSTD.getState().lang === 'en' ? 'Dak Lak, Dak Nong' : 'Đắk Lắk, Đắk Nông'})</p>
               </div>
               <div class="glass-card-subtle rounded-2xl p-4">
-                <span class="price-mono font-bold text-lg text-forest-primary block mb-1">NB-CT / DT</span>
-                <p class="text-xs text-body-ink font-medium">${tx('regNBTitle')} (Cần Thơ, Đồng Tháp)</p>
+                <span class="price-mono font-bold text-base sm:text-lg text-forest-primary block mb-1">NB-CT / TG / DT</span>
+                <p class="text-xs text-body-ink font-medium">${tx('regNBTitle')} (${NSTD.getState().lang === 'en' ? 'Can Tho, Tien Giang, Dong Thap' : 'Cần Thơ, Tiền Giang, Đồng Tháp'})</p>
               </div>
             </div>
           </div>

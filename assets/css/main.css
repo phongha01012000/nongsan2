@@ -477,9 +477,16 @@ article h3 a {
 
 /* Leave room at the end of the page for the floating widgets */
 footer {
-  padding-bottom: 72px;
+  padding-bottom: 120px !important;
 }
 
 #cart-drawer.invisible {
   visibility: hidden;
+}
+
+/* Hide native WebKit clear button where custom clear button is rendered */
+#desktop-search::-webkit-search-cancel-button,
+#mobile-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }

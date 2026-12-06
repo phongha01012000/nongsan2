@@ -53,8 +53,8 @@
           <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-7">${stats}</div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <a href="ve-chung-toi.html" class="touch-target inline-flex items-center px-6 py-3 rounded-xl btn-cta-amber text-sm shadow-xs no-underline">${tx('storyCtaFounders')}</a>
-            <a href="san-pham.html" class="touch-target inline-flex items-center px-6 py-3 rounded-xl glass-card text-forest-deep hover:text-forest-primary font-semibold text-sm transition-colors no-underline">${tx('storyCtaExplore')}</a>
+            <a href="about.html" class="touch-target inline-flex items-center px-6 py-3 rounded-xl btn-cta-amber text-sm shadow-xs no-underline">${tx('storyCtaFounders')}</a>
+            <a href="products.html" class="touch-target inline-flex items-center px-6 py-3 rounded-xl glass-card text-forest-deep hover:text-forest-primary font-semibold text-sm transition-colors no-underline">${tx('storyCtaExplore')}</a>
           </div>
         </div>
       </div>

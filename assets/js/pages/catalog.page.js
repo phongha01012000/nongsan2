@@ -39,21 +39,44 @@ window.CatalogPage = (function () {
     });
   }
 
+  function syncUrlParams() {
+    try {
+      const url = new URL(window.location.href);
+      if (catState.activeTab !== 'all') url.searchParams.set('tab', catState.activeTab);
+      else url.searchParams.delete('tab');
+
+      if (catState.activeRegion !== 'all') url.searchParams.set('region', catState.activeRegion);
+      else url.searchParams.delete('region');
+
+      if (catState.sortBy !== 'featured') url.searchParams.set('sort', catState.sortBy);
+      else url.searchParams.delete('sort');
+
+      const q = catState.searchQuery.trim();
+      if (q) url.searchParams.set('q', q);
+      else url.searchParams.delete('q');
+
+      window.history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  }
+
   function setMainTab(tab) {
     catState.activeTab = tab;
     catState.visibleLimit = PAGE_SIZE;
     if (tab === 'dich-vu') catState.activeRegion = 'all';
+    syncUrlParams();
     renderCatalogGrid();
   }
 
   function setRegionFilter(region) {
     catState.activeRegion = region;
     catState.visibleLimit = PAGE_SIZE;
+    syncUrlParams();
     renderCatalogGrid();
   }
 
   function setSort(sortKey) {
     catState.sortBy = sortKey;
+    syncUrlParams();
     renderCatalogGrid();
   }
 
@@ -66,6 +89,7 @@ window.CatalogPage = (function () {
     });
     document.getElementById('desktop-search-clear')?.classList.toggle('hidden', !val);
     document.getElementById('mobile-search-clear')?.classList.toggle('hidden', !val);
+    syncUrlParams();
     renderCatalogGrid();
   }
 
@@ -74,6 +98,7 @@ window.CatalogPage = (function () {
     catState.visibleLimit = PAGE_SIZE;
     const inline = document.getElementById('catalog-inline-search');
     if (inline && inline.value !== val) inline.value = val;
+    syncUrlParams();
     renderCatalogGrid();
   }
 
@@ -93,6 +118,7 @@ window.CatalogPage = (function () {
     const sortSel = document.getElementById('catalog-sort');
     if (sortSel) sortSel.value = 'featured';
     NSTD.clearSearch();
+    syncUrlParams();
     renderCatalogGrid();
   }
 
@@ -157,9 +183,11 @@ window.CatalogPage = (function () {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get('tab');
     const region = params.get('region');
+    const sort = params.get('sort');
     const q = params.get('q');
     if (tab && ['all', 'nong-san', 'do-uong-duoc-lieu', 'dich-vu'].includes(tab)) catState.activeTab = tab;
     if (region && ['all', 'tay-nguyen', 'nam-bo'].includes(region)) catState.activeRegion = region;
+    if (sort && ['featured', 'price-asc', 'price-desc', 'name-asc'].includes(sort)) catState.sortBy = sort;
     if (q) catState.searchQuery = q;
   }
 

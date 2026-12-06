@@ -88,13 +88,27 @@
     };
 
     if (item.type !== 'service') {
-      schema.offers = {
-        '@type': 'Offer',
-        priceCurrency: 'VND',
-        price: item.price,
-        availability: item.inStock !== false ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        url: origin + '/product-detail.html?id=' + encodeURIComponent(item.id)
-      };
+      const variants = Array.isArray(item.variants) && item.variants.length > 1 ? item.variants : null;
+      if (variants) {
+        const prices = variants.map(v => v.price).filter(Number.isFinite);
+        schema.offers = {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'VND',
+          lowPrice: Math.min(...prices),
+          highPrice: Math.max(...prices),
+          offerCount: variants.length,
+          availability: item.inStock !== false ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          url: origin + '/product-detail.html?id=' + encodeURIComponent(item.id)
+        };
+      } else {
+        schema.offers = {
+          '@type': 'Offer',
+          priceCurrency: 'VND',
+          price: item.price,
+          availability: item.inStock !== false ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          url: origin + '/product-detail.html?id=' + encodeURIComponent(item.id)
+        };
+      }
     }
 
     injectJsonLd('schema-product-detail', schema);

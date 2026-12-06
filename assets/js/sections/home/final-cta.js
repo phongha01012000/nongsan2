@@ -20,7 +20,7 @@
               <h2 class="type-headline-lg text-white">${tx('ctaFinalTitle')}</h2>
               <p class="text-sm sm:text-base text-white/90 leading-relaxed">${tx('ctaFinalDesc')}</p>
               <div class="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5">
-                <a href="san-pham.html" class="touch-target inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl btn-cta-amber text-sm sm:text-base no-underline">
+                <a href="products.html" class="touch-target inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl btn-cta-amber text-sm sm:text-base no-underline">
                   <span>${tx('ctaFinalPrimary')}</span>
                   ${icon('arrow-right', 'w-4 h-4', 2.3)}
                 </a>

@@ -1,5 +1,5 @@
 // =============================================================================
-// AGRICULTURAL SERVICES PAGE CONTROLLER (dich-vu.html)
+// AGRICULTURAL SERVICES PAGE CONTROLLER (services.html)
 // =============================================================================
 
 window.ServicesPage = (function () {
@@ -11,6 +11,7 @@ window.ServicesPage = (function () {
     if (!mount) return;
     mount.innerHTML = [
       SRV.hero(),
+      SRV.estimator(),
       NSTD.sections.home.process(true),
       SRV.benefitsAndSpecs(),
       SRV.reviewsAndCta()
@@ -24,5 +25,12 @@ window.ServicesPage = (function () {
     onRender: renderPage
   });
 
-  return { renderPage };
+  return {
+    renderPage,
+    setEstimatorCrop: (...args) => SRV.setEstimatorCrop(...args),
+    setEstimatorArea: (...args) => SRV.setEstimatorArea(...args),
+    setEstimatorUnit: (...args) => SRV.setEstimatorUnit(...args),
+    setEstimatorGoal: (...args) => SRV.setEstimatorGoal(...args),
+    bookWithEstimate: (...args) => SRV.bookWithEstimate(...args)
+  };
 })();

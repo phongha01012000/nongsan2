@@ -5,9 +5,9 @@
 (function (NSTD) {
   const NAV_ITEMS = [
     { key: 'home', href: 'index.html', labelKey: 'navHome' },
-    { key: 'catalog', href: 'san-pham.html', labelKey: 'navProducts' },
-    { key: 'services', href: 'dich-vu.html', labelKey: 'navServices' },
-    { key: 'about', href: 've-chung-toi.html', labelKey: 'navAbout' },
+    { key: 'catalog', href: 'products.html', labelKey: 'navProducts' },
+    { key: 'services', href: 'services.html', labelKey: 'navServices' },
+    { key: 'about', href: 'about.html', labelKey: 'navAbout' },
     { key: 'contact', href: 'contact.html', labelKey: 'navContact' }
   ];
 
@@ -15,7 +15,7 @@
     const active = NSTD.getState().activeNav === item.key;
     const baseCls = isMobile
       ? `nav-link-clean touch-target flex items-center px-3.5 py-2.5 rounded-xl text-sm transition-all ${active ? 'glass-nav-active text-forest-deep' : 'glass-card-subtle font-normal text-forest-deep hover:text-forest-primary'}`
-      : `nav-link-clean touch-target inline-flex items-center px-3.5 py-2 rounded-full text-sm whitespace-nowrap transition-all ${active ? 'glass-nav-active text-forest-deep' : 'font-normal text-forest-deep hover:bg-forest-primary/10 hover:text-forest-primary'}`;
+      : `nav-link-clean touch-target inline-flex items-center px-2.5 2xl:px-3.5 py-2 rounded-full text-sm whitespace-nowrap transition-all ${active ? 'glass-nav-active text-forest-deep' : 'font-normal text-forest-deep hover:bg-forest-primary/10 hover:text-forest-primary'}`;
 
     const closeAttr = isMobile ? ' onclick="NSTD.toggleMobileMenu(false)"' : '';
     return `<a href="${item.href}" data-nav-key="${item.key}" aria-current="${active ? 'page' : 'false'}"${closeAttr} class="${baseCls}">${NSTD.tx(item.labelKey)}</a>`;
