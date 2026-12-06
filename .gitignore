@@ -1,0 +1,23 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDE
+.vscode/
+.idea/
+*.swp
+
+# Dependencies & build output (if a build step is added later)
+node_modules/
+dist/
+build/
+
+# Logs & temp
+*.log
+*.tmp
+_qa.html
+
+# Local secrets
+.env
+.env.*

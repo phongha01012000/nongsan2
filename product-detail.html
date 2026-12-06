@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết sản phẩm — Nông Sản Tú Đức</title>
+  <meta name="description" content="Chi tiết sản phẩm nông sản VietGAP, dược liệu sạch và dịch vụ tư vấn kỹ thuật nông nghiệp tại Nông Sản Tú Đức." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/config/tailwind.config.js"></script>
+  <link rel="stylesheet" href="assets/css/main.css" />
+</head>
+<body class="bg-cream text-body-ink selection:bg-leaf-mist selection:text-forest-deep">
+
+  <!-- SHARED HEADER -->
+  <div id="shared-header-mount"></div>
+
+  <main class="py-8 lg:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Top Back Bar & Breadcrumb -->
+      <div id="pd-breadcrumb-bar" class="flex flex-wrap items-center justify-between gap-3 mb-6"></div>
+
+      <!-- Product Detail Container -->
+      <div id="pd-main-container"></div>
+
+      <!-- Related Products Section -->
+      <section id="pd-related-section" class="mt-14 lg:mt-20 pt-12 border-t border-forest-primary/10">
+        <div class="mb-7">
+          <span id="pd-related-eyebrow" class="inline-block text-xs font-bold uppercase tracking-widest text-forest-primary mb-1.5"></span>
+          <h2 id="pd-related-title" class="font-serif font-bold text-2xl sm:text-3xl text-forest-deep"></h2>
+        </div>
+        <div id="pd-related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- SHARED FOOTER -->
+  <div id="shared-footer-mount"></div>
+
+  <!-- All scripts are loaded in order by the loader (see assets/js/core/loader.js) -->
+  <script src="assets/js/core/loader.js" data-page="product"></script>
+</body>
+</html>
